@@ -42,9 +42,45 @@
             <div class="field-note">Esse é o nome que aparece no topo do sistema, ao lado da coroa.</div>
         </div>
 
+        <div class="field-group">
+            <label asp-for="EmailContato" class="field-label"></label>
+            <input asp-for="EmailContato" type="email" class="input-pill" placeholder="voce@exemplo.com.br" autocomplete="email" />
+            <span asp-validation-for="EmailContato" class="text-danger"></span>
+            <div class="field-note">Recebe o link do "esqueci a senha" e os avisos de agendamentos online.</div>
+        </div>
+
         <div class="form-actions">
             <button type="submit" class="btn-pill">Salvar alterações</button>
         </div>
+    </form>
+</div>
+
+<div class="form-card">
+    <h2 class="card-title">Segurança</h2>
+
+    <form asp-controller="Conta" asp-action="TrocarSenha" method="post" autocomplete="off">
+        <div class="field-group">
+            <label class="field-label" for="senhaAtual">Senha atual</label>
+            <input type="password" id="senhaAtual" name="senhaAtual" class="input-pill" autocomplete="current-password" required />
+        </div>
+        <div class="field-group">
+            <label class="field-label" for="novaSenha">Nova senha</label>
+            <input type="password" id="novaSenha" name="novaSenha" class="input-pill" minlength="10" autocomplete="new-password" required />
+            <div class="field-note">Pelo menos 10 caracteres.</div>
+        </div>
+        <div class="field-group">
+            <label class="field-label" for="repetir">Repita a nova senha</label>
+            <input type="password" id="repetir" name="repetir" class="input-pill" minlength="10" autocomplete="new-password" required />
+        </div>
+        <div class="form-actions">
+            <button type="submit" class="btn-pill">Trocar senha</button>
+        </div>
+    </form>
+
+    <div class="section-label">Envio de e-mail</div>
+    <p class="field-note" style="margin-bottom:12px;">Depois de salvar o e-mail da conta, envie um teste para conferir se tudo está funcionando.</p>
+    <form asp-controller="Conta" asp-action="EnviarTeste" method="post">
+        <button type="submit" class="btn-pill-ghost">Enviar e-mail de teste</button>
     </form>
 </div>
 

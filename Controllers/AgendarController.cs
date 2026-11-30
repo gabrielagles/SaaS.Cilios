@@ -6,6 +6,7 @@ using SaaS.Cilios.Data;
 using SaaS.Cilios.Models;
 using SaaS.Cilios.Services;
 using System.Globalization;
+using System.Net;
 using System.Text.Json;
 
 namespace SaaS.Cilios.Controllers;
@@ -24,12 +25,14 @@ public class AgendarController : Controller
     private readonly AppDbContext _context;
     private readonly IConfiguration _config;
     private readonly IHttpClientFactory _http;
+    private readonly EmailService _email;
 
-    public AgendarController(AppDbContext context, IConfiguration config, IHttpClientFactory http)
+    public AgendarController(AppDbContext context, IConfiguration config, IHttpClientFactory http, EmailService email)
     {
         _context = context;
         _config = config;
         _http = http;
+        _email = email;
     }
 
     // 1) Escolher o procedimento
@@ -217,6 +220,10 @@ public class AgendarController : Controller
             _context.Agendamentos.Add(agendamento);
             await _context.SaveChangesAsync();
 
+            await AvisarAdminAsync(
+                "Novo agendamento online",
+                $"Novo agendamento online\n\nCliente: {agendamento.ClienteNome} ({agendamento.ClienteTelefone})\nServiço: {servico.Nome}\nQuando: {inicio:dd/MM/yyyy} às {inicio:HH'h'mm}\nDuração: {DuracaoHelper.Texto(servico.DuracaoMinutos)}");
+
             return RedirectToAction(nameof(Pronto), new { codigo = agendamento.CodigoPublico });
         }
         finally
@@ -254,7 +261,9 @@ public class AgendarController : Controller
     [EnableRateLimiting("agendar")]
     public async Task<IActionResult> CancelarPost(string codigo)
     {
-        var agendamento = await _context.Agendamentos.FirstOrDefaultAsync(a => a.CodigoPublico == codigo);
+        var agendamento = await _context.Agendamentos
+            .Include(a => a.Servico)
+            .FirstOrDefaultAsync(a => a.CodigoPublico == codigo);
         if (agendamento == null) return NotFound();
 
         if (agendamento.Status == StatusAgendamento.Cancelado)
@@ -274,11 +283,39 @@ public class AgendarController : Controller
         agendamento.CanceladoEm = DateTime.Now;
         await _context.SaveChangesAsync();
 
+        await AvisarAdminAsync(
+            "Agendamento cancelado pela cliente",
+            $"A cliente cancelou o horário\n\nCliente: {agendamento.ClienteNome} ({agendamento.ClienteTelefone})\nServiço: {agendamento.Servico?.Nome}\nEra para: {agendamento.DataHora:dd/MM/yyyy} às {agendamento.DataHora:HH'h'mm}");
+
         TempData["Sucesso"] = "Seu horário foi cancelado.";
         return RedirectToAction(nameof(Cancelar), new { codigo });
     }
 
     // ---------- apoio ----------
+
+    // Avisa a Rafaela por e-mail (se o envio e o e-mail da conta estiverem configurados).
+    // É só um aviso: se falhar, o agendamento continua valendo.
+    private async Task AvisarAdminAsync(string assunto, string texto)
+    {
+        try
+        {
+            if (!_email.Configurado) return;
+
+            var conta = await _context.ConfiguracoesConta.AsNoTracking().FirstOrDefaultAsync();
+            if (conta == null || string.IsNullOrWhiteSpace(conta.EmailContato)) return;
+
+            var baseUrl = (_config["App:UrlBase"] ?? $"{Request.Scheme}://{Request.Host}").TrimEnd('/');
+            var textoCompleto = texto + "\n\nAbrir o painel: " + baseUrl + "/Agendamento";
+            var html = "<p>" + WebUtility.HtmlEncode(texto).Replace("\n", "<br>") + "</p>" +
+                       "<p><a href=\"" + WebUtility.HtmlEncode(baseUrl) + "/Agendamento\">Abrir o painel</a></p>";
+
+            _ = _email.EnviarAsync(conta.EmailContato, assunto, html, textoCompleto);   // sem esperar o envio
+        }
+        catch (Exception)
+        {
+            // o aviso é um extra: nunca derruba o agendamento
+        }
+    }
 
     private Task<Servico?> ObterServicoAtivoAsync(int id) =>
         _context.Servicos.FirstOrDefaultAsync(s => s.Id == id && s.Ativo);

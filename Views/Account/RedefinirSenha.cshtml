@@ -1,0 +1,31 @@
+@{
+    ViewData["Title"] = "Criar nova senha";
+    Layout = "_AuthLayout";
+    var token = ViewBag.Token as string;
+    var tokenInvalido = ViewBag.TokenInvalido is bool b && b;
+    var erro = ViewBag.Erro as string;
+}
+
+<div class="login-box">
+    <h2>CRIAR NOVA SENHA</h2>
+
+    @if (tokenInvalido)
+    {
+        <p class="auth-info">Esse link não é mais válido: ele expirou ou já foi usado. Peça um novo link.</p>
+        <p class="auth-link"><a asp-controller="Account" asp-action="EsqueciSenha">Pedir novo link</a></p>
+    }
+    else
+    {
+        @if (!string.IsNullOrEmpty(erro))
+        {
+            <div class="auth-error">@erro</div>
+        }
+
+        <form asp-controller="Account" asp-action="RedefinirSenha" method="post">
+            <input type="hidden" name="token" value="@token" />
+            <input type="password" name="novaSenha" class="input-pill" placeholder="Nova senha (mínimo 10 caracteres)" minlength="10" autocomplete="new-password" required />
+            <input type="password" name="repetir" class="input-pill" placeholder="Repita a nova senha" minlength="10" autocomplete="new-password" required />
+            <button type="submit" class="btn-pill">Salvar nova senha</button>
+        </form>
+    }
+</div>

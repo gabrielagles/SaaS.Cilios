@@ -5,6 +5,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Localization;
 using Microsoft.AspNetCore.HttpOverrides;
 using SaaS.Cilios.Data;
+using SaaS.Cilios.Services;
 using System.Globalization;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -13,6 +14,9 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllersWithViews();
 
 builder.Services.AddHttpClient();
+
+builder.Services.AddScoped<AutenticacaoService>();
+builder.Services.AddSingleton<EmailService>();
 
 // Limite de tentativas por IP nas ações públicas de agendar/cancelar
 builder.Services.AddRateLimiter(options =>

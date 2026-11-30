@@ -1003,3 +1003,11 @@ button.icon-btn { border: none; cursor: pointer; padding: 0; }
 
 .cap-first::first-letter,
 .done-when::first-letter { text-transform: uppercase; }
+
+/* ---------- Esqueci a senha / segurança ---------- */
+.auth-info { font-size: 0.85rem; color: var(--ink-soft); line-height: 1.5; margin: 0 0 18px; }
+.auth-link { margin: 16px 0 0; font-size: 0.82rem; }
+.auth-link a { color: var(--rose-600); text-decoration: none; font-weight: 500; }
+.auth-link a:hover { text-decoration: underline; }
+.form-card + .form-card { margin-top: 20px; }
+button.btn-pill-ghost { background: none; cursor: pointer; font-family: 'Poppins', sans-serif; }
