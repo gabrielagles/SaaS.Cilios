@@ -9,12 +9,12 @@ namespace SaaS.Cilios.Services;
 // nunca com texto vindo do usuário. Por isso pode ser escrito direto na página.
 public static class TemaCor
 {
-    public const string Padrao = "#FC3B7F";
+    public const string Padrao = Paleta.Rose;
 
     // Cores fixas da identidade (precisam bater com tema.css)
-    private static readonly (double R, double G, double B) Creme = (0xFE, 0xF1, 0xCF);
-    private static readonly (double R, double G, double B) Papel = (0xFF, 0xFB, 0xF0);
-    private static readonly (double R, double G, double B) Tinta = (0x1B, 0x1F, 0x3B);
+    private static readonly (double R, double G, double B) Creme = (0xFF, 0xF8, 0xF7);
+    private static readonly (double R, double G, double B) Papel = (0xFF, 0xFD, 0xFC);
+    private static readonly (double R, double G, double B) Tinta = (0x3B, 0x2A, 0x2E);
     private static readonly (double R, double G, double B) Branco = (255, 255, 255);
 
     private const double ContrasteTexto = 4.5;
@@ -24,7 +24,7 @@ public static class TemaCor
     public static string? Validar(string? cor)
     {
         if (string.IsNullOrWhiteSpace(cor)) return null;
-        if (!CorHelper.Valida(cor)) return "Escolha uma cor válida.";
+        if (!CorHelper.Valida(cor) || !Paleta.EhDaAgenda(cor)) return "Escolha uma das cores da paleta.";
         if (Contraste(Ler(cor), Creme) < ContrasteMinimoComCreme)
             return "Essa cor é clara demais e some no fundo creme. Escolha uma mais forte.";
         return null;
@@ -33,17 +33,16 @@ public static class TemaCor
     // Normaliza o que vai para o banco: cor válida em maiúsculas, ou null quando é o padrão/vazio.
     public static string? ParaGravar(string? cor)
     {
-        if (string.IsNullOrWhiteSpace(cor) || !CorHelper.Valida(cor)) return null;
+        if (string.IsNullOrWhiteSpace(cor) || !CorHelper.Valida(cor) || !Paleta.EhDaAgenda(cor)) return null;
         var c = cor.ToUpperInvariant();
         return c == Padrao ? null : c;
     }
 
-    // Cor do texto (tinta ou branco) que contrasta mais sobre uma cor de fundo qualquer, ex.: o selo do serviço.
+    // Cor do texto (tinta ou branco) que contrasta mais sobre a cor de um serviço (já levada para a paleta).
     public static string TextoSobre(string? cor)
     {
-        if (!CorHelper.Valida(cor)) return "#FFFFFF";
-        var c = Ler(cor!);
-        return Contraste(Tinta, c) >= Contraste(Branco, c) ? "#1B1F3B" : "#FFFFFF";
+        var c = Ler(Paleta.CorServico(cor));
+        return Contraste(Tinta, c) >= Contraste(Branco, c) ? Paleta.Tinta : "#FFFFFF";
     }
 
     public static string Css(string? cor)

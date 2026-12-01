@@ -8,9 +8,10 @@ public static class CorHelper
 {
     private static readonly Regex Hex = new(@"^#[0-9A-Fa-f]{6}$", RegexOptions.Compiled);
 
-    public const string PadraoServico = "#FC3B7F";
+    public const string PadraoServico = Services.Paleta.PadraoServico;
 
     public static bool Valida(string? cor) => cor != null && Hex.IsMatch(cor);
 
-    public static string Seguro(string? cor, string padrao = PadraoServico) => Valida(cor) ? cor! : padrao;
+    // Cor de serviço segura para exibir: sempre uma cor da paleta rosé (ver Services/Paleta.cs).
+    public static string Seguro(string? cor) => Services.Paleta.CorServico(cor);
 }

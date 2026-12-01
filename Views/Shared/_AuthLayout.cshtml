@@ -1,19 +1,21 @@
 @inject SaaS.Cilios.Data.AppDbContext Db
 @{
-    var contaTema = Db.ConfiguracoesConta.Select(c => c.CorPrincipal).FirstOrDefault() ?? string.Empty;
+    var contaAuth = Db.ConfiguracoesConta.Select(c => new { c.CorPrincipal, c.NomePainel }).FirstOrDefault();
+    var contaTema = contaAuth?.CorPrincipal ?? string.Empty;
+    var nomeMarca = SaaS.Cilios.Services.Marca.Nome(contaAuth?.NomePainel, Config);
 }
 <!DOCTYPE html>
 <html lang="pt-br">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <title>@ViewData["Title"] - @(Config["App:Nome"] ?? "Agenda")</title>
+    <title>@ViewData["Title"] - @nomeMarca</title>
 
     <link rel="manifest" href="~/manifest.json" />
-    <meta name="theme-color" content="#0032A8" />
+    <meta name="theme-color" content="#8E3B5B" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-    <meta name="apple-mobile-web-app-title" content="@(Config["App:NomeCurto"] ?? Config["App:Nome"] ?? "Agenda")" />
+    <meta name="apple-mobile-web-app-title" content="@SaaS.Cilios.Services.Marca.NomeCurto(contaAuth?.NomePainel, Config)" />
     <link rel="apple-touch-icon" href="~/icons/apple-touch-icon.png" />
     <link rel="icon" href="~/icons/icon-192.png" />
     <link rel="preload" href="~/fonts/bricolage-grotesque-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />

@@ -15,7 +15,7 @@ public class Servico
     [Required(ErrorMessage = "Escolha uma cor")]
     [RegularExpression(@"^#[0-9A-Fa-f]{6}$", ErrorMessage = "Escolha uma cor válida")]
     [Display(Name = "Cor")]
-    public string Cor { get; set; } = "#FC3B7F";
+    public string Cor { get; set; } = SaaS.Cilios.Services.Paleta.PadraoServico;
 
     [Required(ErrorMessage = "Informe o preço")]
     [Range(0.01, 99999, ErrorMessage = "Informe um preço válido")]

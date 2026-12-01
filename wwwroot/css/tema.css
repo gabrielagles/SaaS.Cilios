@@ -28,23 +28,38 @@
 }
 
 :root {
-    /* identidade fixa */
-    --cream: #FEF1CF;      /* fundo das telas */
-    --paper: #FFFBF0;      /* superfícies: campos, listas, painéis */
-    --blue:  #0032A8;      /* navegação, títulos, links */
-    --ink:   #1B1F3B;      /* texto */
-    --ink-soft: #55597A;   /* texto secundário (6:1 sobre o creme) */
-    --line:  #E3D3A8;      /* linhas e bordas sobre o creme */
-    --line-strong: #CDB67B;
-    --mute:  #A39B80;      /* dias fora do mês, itens desativados */
-    --danger: #B3261E;
-    --ok: #1E6B45;
+    /* ---------- identidade fixa: rosé, blush e dusty rose sobre creme. Sem azul. ---------- */
+    /* base */
+    --cream: #FFF8F7;       /* fundo das telas */
+    --paper: #FFFDFC;       /* superfícies: cards, listas, campos */
+    --line:  #F2E0E3;       /* divisórias e bordas */
+    --line-strong: #E4C7CD; /* bordas de botões secundários e setas */
 
-    /* cor do estabelecimento (padrão do Cílios). Sobrescrita por TemaCor. */
-    --brand: #FC3B7F;       /* destaques e ações */
-    --brand-strong: #C72F64;/* versão para TEXTO e links (>= 4,5:1 sobre creme e papel) */
-    --brand-soft: #FFE0E0;  /* fundos suaves */
-    --on-brand: #1B1F3B;    /* texto sobre --brand */
+    /* rosés */
+    --deep:  #8E3B5B;       /* rosé profundo: títulos, links, navegação, foco (6,8:1 sobre o creme) */
+    --dusty: #D98BA2;       /* dusty rose: detalhes, "hoje", pontinhos, barras */
+    --blush: #FCE6EC;       /* blush: dias livres, chips, avatar, hover */
+    --blush-soft: #FEF1F4;  /* blush suave: fundo de campos e áreas secundárias */
+    --champagne: #D9B09C;   /* coroa e toques premium (só decorativo, nunca texto) */
+
+    /* texto (neutros quentes) */
+    --ink:   #3B2A2E;       /* texto principal (12,9:1 sobre o creme) */
+    --ink-soft: #7A5F66;    /* texto secundário (5,5:1 sobre o creme) */
+    --mute:  #BBA6AB;       /* dias indisponíveis, itens desativados */
+
+    /* estados */
+    --ok: #4F7360;          /* sálvia */
+    --ok-soft: #E7EEE9;
+    --danger: #A3404A;      /* vinho rosado */
+    --danger-soft: #F6E3E4;
+    --warn: #8A6449;        /* mel/caramelo (texto branco 5,2:1) */
+    --warn-soft: #F7EDE3;
+
+    /* cor de destaque do estabelecimento (padrão: rosé). Sobrescrita por TemaCor. */
+    --brand: #B35673;        /* botão principal, dia escolhido, item ativo */
+    --brand-strong: #AD5370; /* versão para TEXTO e links (>= 4,5:1 sobre creme e papel) */
+    --brand-soft: #F6E7EB;   /* fundos suaves */
+    --on-brand: #FFFFFF;     /* texto sobre --brand */
 
     /* tipografia */
     --font-display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
@@ -59,13 +74,13 @@
 
     /* nomes antigos da escala "rose-*": apontam para os papéis novos, para o CSS legado
        continuar funcionando enquanto é migrado */
-    --rose-50:  var(--cream);   /* fundo de campos dentro de superfícies em papel */
+    --rose-50:  var(--blush-soft);
     --rose-100: var(--line);
     --rose-200: var(--line);
     --rose-300: var(--line-strong);
     --rose-400: var(--ink-soft);
     --rose-500: var(--brand-strong);
     --rose-600: var(--brand-strong);
-    --rose-700: var(--blue);
-    --gold: #8A6100;
+    --rose-700: var(--deep);
+    --gold: var(--warn);
 }

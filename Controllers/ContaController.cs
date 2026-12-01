@@ -15,13 +15,15 @@ public class ContaController : Controller
     private readonly IWebHostEnvironment _env;
     private readonly AutenticacaoService _auth;
     private readonly EmailService _email;
+    private readonly IConfiguration _config;
 
     // Extensões de imagem aceitas no upload da foto de perfil
     private static readonly string[] ExtensoesPermitidas = { ".jpg", ".jpeg", ".png", ".webp" };
     private const long TamanhoMaximoBytes = 3 * 1024 * 1024; // 3 MB
 
-    public ContaController(AppDbContext context, IWebHostEnvironment env, AutenticacaoService auth, EmailService email)
+    public ContaController(AppDbContext context, IWebHostEnvironment env, AutenticacaoService auth, EmailService email, IConfiguration config)
     {
+        _config = config;
         _context = context;
         _env = env;
         _auth = auth;
@@ -150,7 +152,7 @@ public class ContaController : Controller
 
         var erro = await _email.EnviarAsync(
             conta.EmailContato,
-            "Teste de e-mail - " + conta.NomePainel,
+            "Teste de e-mail - " + Marca.Nome(conta.NomePainel, _config),
             "<p>Se você está lendo isto, o envio de e-mail do sistema está funcionando.</p>",
             "Se você está lendo isto, o envio de e-mail do sistema está funcionando.");
 

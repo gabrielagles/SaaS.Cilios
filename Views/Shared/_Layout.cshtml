@@ -1,7 +1,7 @@
 @inject SaaS.Cilios.Data.AppDbContext Db
 @{
     var configPainel = Db.ConfiguracoesConta.FirstOrDefault();
-    var nomePainel = configPainel?.NomePainel ?? (Config["App:Nome"] ?? "Agenda");
+    var nomePainel = SaaS.Cilios.Services.Marca.Nome(configPainel?.NomePainel, Config);
 }
 <!DOCTYPE html>
 <html lang="pt-br">
@@ -12,10 +12,10 @@
 
     <!-- PWA / iPhone -->
     <link rel="manifest" href="~/manifest.json" />
-    <meta name="theme-color" content="#0032A8" />
+    <meta name="theme-color" content="#8E3B5B" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-    <meta name="apple-mobile-web-app-title" content="@(Config["App:NomeCurto"] ?? Config["App:Nome"] ?? "Agenda")" />
+    <meta name="apple-mobile-web-app-title" content="@SaaS.Cilios.Services.Marca.NomeCurto(configPainel?.NomePainel, Config)" />
     <link rel="apple-touch-icon" href="~/icons/apple-touch-icon.png" />
     <link rel="icon" href="~/icons/icon-192.png" />
     <link rel="preload" href="~/fonts/bricolage-grotesque-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />

@@ -5,9 +5,9 @@
 
 
 
-a { color: var(--blue); }
-h1, h2, h3, h4 { color: var(--blue); }
-:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+a { color: var(--deep); }
+h1, h2, h3, h4 { color: var(--deep); }
+:focus-visible { outline: 2px solid var(--deep); outline-offset: 2px; }
 .navbar-dark .navbar-nav .nav-link { color: rgba(255, 255, 255, 0.88); }
 .navbar-dark .navbar-nav .nav-link:hover, .navbar-dark .navbar-nav .nav-link:focus { color: #fff; }
 
@@ -25,7 +25,7 @@ h1, h2, h3, h4, .fs-4 {
 /* ---------- navbar ---------- */
 /* ---------- navbar ---------- */
 .navbar.bg-dark {
-    background: var(--blue) !important;
+    background: var(--deep) !important;
 }
 .navbar-brand {
     font-family: var(--font-display);
@@ -89,7 +89,7 @@ h1, h2, h3, h4, .fs-4 {
 .action-label { font-weight: 600; font-size: 0.9rem; color: var(--ink); }
 
 .action-tile.primary { background: var(--brand); }
-.action-tile.primary .action-icon { background: rgba(27, 31, 59, 0.12); color: var(--on-brand); }
+.action-tile.primary .action-icon { background: rgba(58, 44, 43, 0.10); color: var(--on-brand); }
 .action-tile.primary .action-label { color: var(--on-brand); }
 
 .home-empty {
@@ -145,7 +145,7 @@ h1, h2, h3, h4, .fs-4 {
     font-weight: 700;
     letter-spacing: 2px;
     font-size: 1.5rem;
-    color: var(--blue);
+    color: var(--deep);
     margin: 4px 0 0;
 }
 
@@ -160,7 +160,7 @@ h1, h2, h3, h4, .fs-4 {
 .brand-divider { border: none; border-top: 1px solid var(--rose-200); width: 70%; margin: 0 auto 32px; }
 
 .login-box { background: var(--paper); border-radius: var(--r-lg); box-shadow: var(--card-shadow); padding: 28px 24px 32px; text-align: center; }
-.login-box h2 { font-family: var(--font-display); color: var(--blue); font-size: 1.15rem; margin-bottom: 22px; }
+.login-box h2 { font-family: var(--font-display); color: var(--deep); font-size: 1.15rem; margin-bottom: 22px; }
 
 .input-pill {
     width: 100%;
@@ -211,7 +211,7 @@ h1, h2, h3, h4, .fs-4 {
 
 .agenda-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
 .voltar-link { color: var(--ink-soft); text-decoration: none; font-size: 0.95rem; font-weight: 500; }
-.voltar-link:hover { color: var(--blue); text-decoration: underline; }
+.voltar-link:hover { color: var(--deep); text-decoration: underline; }
 
 .avatar-wrap { position: relative; width: 44px; height: 44px; }
 .avatar-crown { position: absolute; top: -12px; right: -8px; transform: rotate(12deg); }
@@ -223,7 +223,7 @@ h1, h2, h3, h4, .fs-4 {
     font-family: var(--font-display); font-weight: 700; font-size: 1.1rem;
 }
 
-.agenda-title { font-family: var(--font-display); font-weight: 700; color: var(--blue); font-size: 1.1rem; margin: 0 0 14px; }
+.agenda-title { font-family: var(--font-display); font-weight: 700; color: var(--deep); font-size: 1.1rem; margin: 0 0 14px; }
 
 /* ---- calendário (painel do mês e escolha de data na página pública) ---- */
 .calendar-card {
@@ -243,39 +243,39 @@ h1, h2, h3, h4, .fs-4 {
     font-size: clamp(2.1rem, 10vw, 2.8rem);
     line-height: 1;
     letter-spacing: -0.035em;
-    color: var(--blue);
+    color: var(--deep);
 }
 .cal-arrows { display: flex; gap: 6px; flex-shrink: 0; }
 .cal-arrows .nav-arrow {
     width: 40px; height: 40px;
     display: flex; align-items: center; justify-content: center;
     border: 1px solid var(--line); border-radius: var(--r-md);
-    background: var(--paper); color: var(--blue);
+    background: var(--paper); color: var(--deep);
     font-size: 1.3rem; line-height: 1; padding: 0;
 }
 .cal-arrows .nav-arrow:hover { background: var(--cream); }
 .cal-arrows .nav-arrow.disabled { color: var(--mute); background: transparent; }
 
 .calendar-nav { display: flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 14px; }
-.nav-arrow { border: none; background: none; color: var(--blue); font-size: 1.2rem; cursor: pointer; padding: 4px 8px; text-decoration: none; }
+.nav-arrow { border: none; background: none; color: var(--deep); font-size: 1.2rem; cursor: pointer; padding: 4px 8px; text-decoration: none; }
 .nav-arrow.disabled { color: var(--mute); cursor: default; }
 
 /* salto direto para outro mês/ano */
 .cal-jump { margin: 0 6px 12px; font-size: 0.85rem; }
-.cal-jump summary { cursor: pointer; color: var(--blue); font-weight: 600; list-style: none; width: fit-content; }
+.cal-jump summary { cursor: pointer; color: var(--deep); font-weight: 600; list-style: none; width: fit-content; }
 .cal-jump summary::-webkit-details-marker { display: none; }
 .cal-jump summary::after { content: " \25BE"; }
 .cal-jump form { display: flex; gap: 8px; margin-top: 8px; }
 .cal-jump select {
     border: 1px solid var(--line-strong); border-radius: 999px; padding: 6px 14px;
-    font-family: var(--font-body); font-weight: 600; color: var(--blue); background: var(--cream);
+    font-family: var(--font-body); font-weight: 600; color: var(--deep); background: var(--cream);
 }
 
 .calendar-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); row-gap: 4px; text-align: center; }
 
 /* a primeira linha vira uma pílula contínua */
 .weekday {
-    background: var(--blue); color: var(--cream);
+    background: var(--deep); color: var(--cream);
     font-size: 0.78rem; font-weight: 600; padding: 9px 0;
     margin-bottom: 6px;
 }
@@ -303,22 +303,22 @@ a.day:hover { background: var(--cream); }
 .day.today.has-appt::after { background: var(--on-brand); }
 
 /* página pública: dias com horário livre */
-.day.free { background: var(--brand-soft); color: var(--blue); font-weight: 700; }
+.day.free { background: var(--brand-soft); color: var(--deep); font-weight: 700; }
 a.day.free:hover { background: var(--brand); color: var(--on-brand); }
 
 .day:focus-visible, .nav-arrow:focus-visible, .tl-item:focus-visible, .cal-jump summary:focus-visible {
-    outline: 2px solid var(--blue); outline-offset: 2px;
+    outline: 2px solid var(--deep); outline-offset: 2px;
 }
 
 /* ---- dia: linha do tempo compacta ---- */
 .agenda-date-row { display: flex; justify-content: space-between; align-items: baseline; margin: 6px 0 12px; gap: 12px; }
-.agenda-date-row h2 { font-family: var(--font-display); font-weight: 800; color: var(--blue); font-size: 1.7rem; letter-spacing: -0.03em; margin: 0; }
+.agenda-date-row h2 { font-family: var(--font-display); font-weight: 800; color: var(--deep); font-size: 1.7rem; letter-spacing: -0.03em; margin: 0; }
 .agenda-date-row span { color: var(--ink-soft); font-size: 0.88rem; font-weight: 500; }
 
 .tl { border-top: 1px solid var(--line); }
 .tl-item { display: block; border-bottom: 1px solid var(--line); padding: 14px 2px; cursor: pointer; }
 .tl-row { display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; align-items: start; gap: 12px; }
-.tl-time { font-family: var(--font-display); font-weight: 700; font-size: 1.05rem; color: var(--blue); font-variant-numeric: tabular-nums; line-height: 1.2; }
+.tl-time { font-family: var(--font-display); font-weight: 700; font-size: 1.05rem; color: var(--deep); font-variant-numeric: tabular-nums; line-height: 1.2; }
 .tl-time small { display: block; font-family: var(--font-body); font-weight: 500; font-size: 0.74rem; color: var(--ink-soft); margin-top: 2px; }
 .tl-main { border-left: 4px solid var(--svc, var(--brand)); padding-left: 12px; min-width: 0; }
 .tl-cliente { font-weight: 600; color: var(--ink); overflow-wrap: anywhere; }
@@ -378,7 +378,7 @@ a.day.free:hover { background: var(--brand); color: var(--on-brand); }
 }
 .icon-btn:hover { background: var(--rose-100); color: var(--rose-700); }
 .icon-btn.danger { color: var(--danger); }
-.icon-btn.danger:hover { background: #FBEAEA; }
+.icon-btn.danger:hover { background: var(--danger-soft); }
 
 
 /* ---------- Foto de perfil (avatar real, sem a coroinha) ---------- */
@@ -423,7 +423,7 @@ a.day.free:hover { background: var(--brand); color: var(--on-brand); }
 .home-primary-action:hover { color: var(--on-brand); }
 .home-primary-action .icon-circle {
     width: 44px; height: 44px; border-radius: 50%;
-    background: rgba(27, 31, 59, 0.12);
+    background: rgba(58, 44, 43, 0.10);
     display: flex; align-items: center; justify-content: center;
     flex-shrink: 0;
 }
@@ -766,7 +766,7 @@ a.day.free:hover { background: var(--brand); color: var(--on-brand); }
     background: none;
 }
 .balance-icon svg { width: 14px; height: 14px; }
-.balance-card.warning .balance-icon { border-color: #D8B378; color: #9C7A2E; }
+.balance-card.warning .balance-icon { border-color: var(--champagne); color: var(--warn); }
 .balance-card.primary .balance-icon { border-color: var(--rose-700); color: var(--rose-700); }
 .balance-label {
     font-size: 0.72rem;
@@ -821,20 +821,20 @@ a.day.free:hover { background: var(--brand); color: var(--on-brand); }
 
 /* ---------- Alertas (sucesso/erro) ---------- */
 .alert-success {
-    background: #E3F3EA;
-    color: #2F6B4F;
+    background: var(--ok-soft);
+    color: var(--ok);
     border: none;
-    border-left: 4px solid #4CA97A;
+    border-left: 4px solid var(--ok);
     border-radius: var(--r-lg);
     padding: 14px 18px;
     box-shadow: var(--card-shadow);
     font-size: 0.9rem;
 }
 .alert-danger {
-    background: #FBEAEA;
+    background: var(--danger-soft);
     color: var(--danger);
     border: none;
-    border-left: 4px solid #D97575;
+    border-left: 4px solid var(--danger);
     border-radius: var(--r-lg);
     padding: 14px 18px;
     box-shadow: var(--card-shadow);
@@ -855,7 +855,7 @@ a.day.free:hover { background: var(--brand); color: var(--on-brand); }
 .confirm-card .confirm-icon {
     width: 52px; height: 52px;
     border-radius: 50%;
-    background: #FBEAEA;
+    background: var(--danger-soft);
     color: var(--danger);
     display: flex; align-items: center; justify-content: center;
     margin: 0 auto 16px;
@@ -885,7 +885,7 @@ a.day.free:hover { background: var(--brand); color: var(--on-brand); }
 .input-pill[readonly] { color: var(--ink-soft); cursor: default; }
 
 .conflict-box {
-    background: #FFF6E5;
+    background: var(--warn-soft);
     border-left: 4px solid var(--gold);
     border-radius: var(--r-lg);
     padding: 14px 16px;
@@ -1009,7 +1009,7 @@ button.icon-btn { border: none; cursor: pointer; padding: 0; }
 .svc-info span { font-size: 0.8rem; color: var(--ink-soft); }
 .svc-price { font-weight: 600; font-size: 0.9rem; color: var(--rose-600); white-space: nowrap; }
 
-.cal-title { color: var(--blue); font-family: var(--font-display); font-size: 1rem; min-width: 150px; text-align: center; }
+.cal-title { color: var(--deep); font-family: var(--font-display); font-size: 1rem; min-width: 150px; text-align: center; }
 
 .slot-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
 .slot {
@@ -1073,13 +1073,12 @@ button.btn-pill-ghost { background: none; cursor: pointer; font-family: var(--fo
     border: 2px solid var(--paper); background: var(--sw, var(--paper));
     box-shadow: 0 0 0 1px var(--line-strong); cursor: pointer;
 }
-.swatch[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--blue); }
-.swatch-custom {
-    position: relative; overflow: hidden;
-    background: conic-gradient(#FC3B7F, #F2C94C, #1F9D6B, #0E9AA7, #2F6BFF, #7B4DFF, #FC3B7F);
-}
-.swatch-custom input[type="color"] { position: absolute; inset: -6px; width: 56px; height: 56px; opacity: 0; cursor: pointer; }
-.swatch-custom:focus-within { box-shadow: 0 0 0 2px var(--blue); }
+.swatch[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--deep); }
+/* cor do serviço: rádio escondido dentro da bolinha */
+.swatch-radio { position: relative; display: inline-block; }
+.swatch-radio input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.swatch-radio:has(input:checked) { box-shadow: 0 0 0 2px var(--deep); }
+.swatch-radio:has(input:focus-visible) { outline: 2px solid var(--deep); outline-offset: 3px; }
 
 .tema-preview {
     display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
@@ -1090,3 +1089,10 @@ button.btn-pill-ghost { background: none; cursor: pointer; font-family: var(--fo
 .tp-btn { border-radius: 999px; background: var(--brand); color: var(--on-brand); font-weight: 600; padding: 9px 18px; }
 .tp-link { color: var(--brand-strong); font-weight: 600; }
 .tema-preview.tp-fraca::after { content: "Cor clara demais: o servidor vai pedir outra."; width: 100%; font-size: 0.78rem; color: var(--danger); }
+
+/* Balanço no celular: filtro e tabelas cabem na largura da tela (tabela larga rola dentro do card) */
+.table-card { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+@media (max-width: 420px) {
+    .balance-filter { column-gap: 8px; grid-template-columns: minmax(0, 1fr) auto auto; }
+    .balance-filter .select-pill { width: 100%; min-width: 0; }
+}

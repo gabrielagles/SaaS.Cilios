@@ -16,8 +16,8 @@ public class ConfiguracaoConta
 
     [Required(ErrorMessage = "Informe o nome do painel")]
     [StringLength(60)]
-    [Display(Name = "Nome do painel (aparece no topo)")]
-    public string NomePainel { get; set; } = "Agenda";
+    [Display(Name = "Nome do estúdio (topo e tela de login)")]
+    public string NomePainel { get; set; } = SaaS.Cilios.Services.Marca.Padrao;
 
     // Cor principal da agenda (#RRGGBB). Nulo = paleta padrão do Cílios. Validada em TemaCor antes de ser gravada.
     [StringLength(7)]

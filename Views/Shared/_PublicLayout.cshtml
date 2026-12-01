@@ -2,7 +2,7 @@
 @{
     var conta = Db.ConfiguracoesConta.FirstOrDefault();
     var nome = conta?.NomeExibicao ?? "Rafa";
-    var painel = conta?.NomePainel ?? "Agenda";
+    var painel = SaaS.Cilios.Services.Marca.Nome(conta?.NomePainel, Config);
     var inicial = string.IsNullOrEmpty(nome) ? "R" : nome.Substring(0, 1).ToUpper();
 }
 <!DOCTYPE html>
@@ -15,7 +15,7 @@
     {
         <meta name="robots" content="noindex, nofollow" />
     }
-    <meta name="theme-color" content="#0032A8" />
+    <meta name="theme-color" content="#8E3B5B" />
     <link rel="icon" href="~/icons/icon-192.png" />
     <link rel="preload" href="~/fonts/bricolage-grotesque-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="~/fonts/figtree-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />

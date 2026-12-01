@@ -101,7 +101,7 @@ public class AccountController : Controller
         if (token != null)
         {
             var conta = await _context.ConfiguracoesConta.AsNoTracking().FirstOrDefaultAsync();
-            var painel = conta?.NomePainel ?? "Agenda";
+            var painel = Marca.Nome(conta?.NomePainel, _config);
 
             // O link usa o endereço configurado (App:UrlBase) e não o que veio na requisição,
             // pra ninguém conseguir forjar um link apontando para outro site.

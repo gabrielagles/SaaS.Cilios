@@ -97,19 +97,20 @@ app.UseRequestLocalization(new RequestLocalizationOptions
 app.UseHttpsRedirection();
 
 // Manifest do PWA gerado a partir da configuração (cada cliente tem o próprio nome).
-app.MapGet("/manifest.json", (IConfiguration cfg) =>
+app.MapGet("/manifest.json", (IConfiguration cfg, AppDbContext db) =>
 {
-    var nome = cfg["App:Nome"] ?? "Agenda";
+    var nomePainel = db.ConfiguracoesConta.Select(c => c.NomePainel).FirstOrDefault();
+    var nome = Marca.Nome(nomePainel, cfg);
     var manifest = new
     {
         name = nome,
-        short_name = cfg["App:NomeCurto"] ?? nome,
+        short_name = Marca.NomeCurto(nomePainel, cfg),
         description = "Agenda e controle financeiro",
         start_url = "/",
         scope = "/",
         display = "standalone",
-        background_color = "#FEF1CF",
-        theme_color = "#0032A8",
+        background_color = "#FFF8F7",
+        theme_color = "#8E3B5B",
         icons = new[]
         {
             new { src = "/icons/icon-192.png", sizes = "192x192", type = "image/png" },

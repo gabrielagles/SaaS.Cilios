@@ -1,5 +1,7 @@
+@inject SaaS.Cilios.Data.AppDbContext Db
 @{
     ViewData["Title"] = "Entrar";
+    var nomeMarca = SaaS.Cilios.Services.Marca.Nome(Db.ConfiguracoesConta.Select(c => c.NomePainel).FirstOrDefault(), Config);
     Layout = "_AuthLayout";
     var erro = ViewBag.Erro as string;
 }
@@ -8,7 +10,7 @@
     <img src="~/img/coroa.png" alt="" />
 </div>
 
-<h1 class="brand-name">@((Config["App:Nome"] ?? "Agenda").ToUpperInvariant())</h1>
+<h1 class="brand-name">@nomeMarca.ToUpperInvariant()</h1>
 @if (!string.IsNullOrWhiteSpace(Config["App:Subtitulo"]))
 {
     <p class="brand-script">@Config["App:Subtitulo"]</p>
