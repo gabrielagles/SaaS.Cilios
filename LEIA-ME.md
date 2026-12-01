@@ -1,15 +1,11 @@
-# Envio de e-mail pela API da Locaweb (substitui o MailKit/SMTP)
+# Nome da marca por configuração (App:Nome) + manifest dinâmico
 
-1. GitHub Desktop: branch `develop`, sem alterações pendentes.
-2. Extraia este zip DENTRO da pasta do projeto (onde está o SaaS.Cilios.csproj), sobrescrevendo
-   (só troca Services/EmailService.cs).
-3. Se você já tinha rodado `dotnet add package MailKit`, remova:  dotnet remove package MailKit
-4. dotnet build
-5. dotnet ef migrations add ContaSenhaEmail
-6. Confira a migration: só 4 AddColumn em ConfiguracoesConta
-   (EmailContato, ResetTokenExpiraEm, ResetTokenHash, SenhaHash). Qualquer outra coisa: não aplique.
-7. Commit + push em develop.
-8. Na VPS: deploy.sh teste, depois  bash configurar-email.sh teste  (scripts/configurar-email.sh).
+1. Branch `develop`, sem alterações pendentes. Extraia dentro da pasta do projeto, sobrescrevendo.
+2. APAGUE o arquivo wwwroot/manifest.json (agora o /manifest.json é gerado pelo Program.cs;
+   se o arquivo ficar, ele tem prioridade e o nome não muda).
+3. dotnet build  → commit → push em develop.
+4. VPS: deploy.sh teste ; depois configurar-marca.sh teste (scripts/configurar-marca.sh, mesmo procedimento do configurar-email.sh).
 
-Antes: gere um NOVO token no painel do SMTP Locaweb (o antigo foi exposto no chat) e confirme que o
-domínio do remetente está autorizado lá (SPF/DKIM).
+Chaves em appsettings.Production.json (seção App): Nome, NomeCurto, Subtitulo, TituloLogin.
+Para a Rafaela em produção: Nome "Rafaela Lavieri Beauty", Subtitulo "Studio", TituloLogin "BEAUTY BOSS".
+Sem configurar, o app mostra "Agenda" / "ACESSO".

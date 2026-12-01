@@ -8,12 +8,15 @@
     <img src="~/img/coroa.png" alt="" />
 </div>
 
-<h1 class="brand-name">RAFAELA LAVIERI BEAUTY</h1>
-<p class="brand-script">Studio</p>
+<h1 class="brand-name">@((Config["App:Nome"] ?? "Agenda").ToUpperInvariant())</h1>
+@if (!string.IsNullOrWhiteSpace(Config["App:Subtitulo"]))
+{
+    <p class="brand-script">@Config["App:Subtitulo"]</p>
+}
 <hr class="brand-divider" />
 
 <div class="login-box">
-    <h2>BEAUTY BOSS</h2>
+    <h2>@(Config["App:TituloLogin"] ?? "ACESSO")</h2>
 
     @if (!string.IsNullOrEmpty(erro))
     {

@@ -95,6 +95,30 @@ app.UseRequestLocalization(new RequestLocalizationOptions
 });
 
 app.UseHttpsRedirection();
+
+// Manifest do PWA gerado a partir da configuração (cada cliente tem o próprio nome).
+app.MapGet("/manifest.json", (IConfiguration cfg) =>
+{
+    var nome = cfg["App:Nome"] ?? "Agenda";
+    var manifest = new
+    {
+        name = nome,
+        short_name = cfg["App:NomeCurto"] ?? nome,
+        description = "Agenda e controle financeiro",
+        start_url = "/",
+        scope = "/",
+        display = "standalone",
+        background_color = "#FCF3F5",
+        theme_color = "#8A4E63",
+        icons = new[]
+        {
+            new { src = "/icons/icon-192.png", sizes = "192x192", type = "image/png" },
+            new { src = "/icons/icon-512.png", sizes = "512x512", type = "image/png" }
+        }
+    };
+    return Results.Json(manifest, contentType: "application/manifest+json");
+});
+
 app.UseStaticFiles();
 app.UseRouting();
 

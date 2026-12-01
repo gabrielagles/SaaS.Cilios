@@ -1,5 +1,5 @@
-// Service Worker — Cílios Agenda
-const CACHE_VERSION = "cilios-v2"; // <- suba esse número toda vez que quiser forçar atualização
+// Service Worker
+const CACHE_VERSION = "cilios-v3"; // <- suba esse número toda vez que quiser forçar atualização
 const APP_SHELL = [
     "/css/beauty-theme.css",
     "/css/site.css",

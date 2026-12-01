@@ -17,7 +17,7 @@ public class ConfiguracaoConta
     [Required(ErrorMessage = "Informe o nome do painel")]
     [StringLength(60)]
     [Display(Name = "Nome do painel (aparece no topo)")]
-    public string NomePainel { get; set; } = "Cílios Agenda";
+    public string NomePainel { get; set; } = "Agenda";
 
     // Caminho relativo dentro de wwwroot, ex: "/uploads/perfil.jpg". Nulo = usa a inicial do nome.
     public string? FotoCaminho { get; set; }
