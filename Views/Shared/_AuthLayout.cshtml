@@ -1,3 +1,7 @@
+@inject SaaS.Cilios.Data.AppDbContext Db
+@{
+    var contaTema = Db.ConfiguracoesConta.Select(c => c.CorPrincipal).FirstOrDefault() ?? string.Empty;
+}
 <!DOCTYPE html>
 <html lang="pt-br">
 <head>
@@ -6,16 +10,16 @@
     <title>@ViewData["Title"] - @(Config["App:Nome"] ?? "Agenda")</title>
 
     <link rel="manifest" href="~/manifest.json" />
-    <meta name="theme-color" content="#8A4E63" />
+    <meta name="theme-color" content="#0032A8" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="@(Config["App:NomeCurto"] ?? Config["App:Nome"] ?? "Agenda")" />
     <link rel="apple-touch-icon" href="~/icons/apple-touch-icon.png" />
     <link rel="icon" href="~/icons/icon-192.png" />
-
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Alex+Brush&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="~/css/beauty-theme.css" />
+    <link rel="preload" href="~/fonts/bricolage-grotesque-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="~/fonts/figtree-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <partial name="_Tema" model="@contaTema" />
+    <link rel="stylesheet" href="~/css/beauty-theme.css" asp-append-version="true" />
 </head>
 <body>
     <div class="beauty-shell">

@@ -76,19 +76,19 @@
 }
 else
 {
+    <div class="tl">
     @foreach (var ag in agendamentosHoje)
     {
-        <div class="appt-card" style="border-left-color:@(ag.Servico?.Cor ?? "#CC8AA0"); cursor:default;">
-            <div class="appt-summary">
-                <div>
-                    <div class="appt-hora">@ag.DataHora.ToString("HH'h'mm")</div>
-                    <div class="appt-cliente">@ag.ClienteNome</div>
+        <article class="tl-item" style="--svc:@(CorHelper.Seguro(ag.Servico?.Cor)); cursor:default;">
+            <div class="tl-row">
+                <div class="tl-time">@ag.DataHora.ToString("HH:mm")</div>
+                <div class="tl-main">
+                    <div class="tl-cliente">@ag.ClienteNome</div>
+                    <div class="tl-servico">@ag.Servico?.Nome</div>
                 </div>
-                <div>
-                    <div class="appt-servico">@ag.Servico?.Nome</div>
-                    <div class="appt-valor">R$ @ag.Valor.ToString("N2")</div>
-                </div>
+                <div class="tl-valor">R$ @ag.Valor.ToString("N2")</div>
             </div>
-        </div>
+        </article>
     }
+    </div>
 }

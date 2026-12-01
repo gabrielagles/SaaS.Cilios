@@ -106,7 +106,7 @@ else
                 {
                     <tr>
                         <td>@ag.ClienteNome</td>
-                        <td><span class="badge" style="background-color:@ag.Servico?.Cor">@ag.Servico?.Nome</span></td>
+                        <td><span class="badge" style="background-color:@(CorHelper.Seguro(ag.Servico?.Cor));color:@(SaaS.Cilios.Services.TemaCor.TextoSobre(ag.Servico?.Cor))">@ag.Servico?.Nome</span></td>
                         <td>@ag.DataHora.ToString("dd/MM/yyyy HH:mm")</td>
                         <td>R$ @ag.Valor.ToString("N2")</td>
                         <td>@(ag.Concluido ? "Concluído" : "Pendente")</td>

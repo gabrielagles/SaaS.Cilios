@@ -4,7 +4,8 @@
     ViewData["Title"] = "Agenda";
     Layout = "_AuthLayout";
     var meses = new[] { "", "Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez" };
-    var weekdays = new[] { "Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sab" };
+    var mesesCompletos = new[] { "", "Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro" };
+    var weekdays = new[] { "Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb" };
     var config = Db.ConfiguracoesConta.FirstOrDefault();
     var nomeExibicao = config?.NomeExibicao ?? "Rafa";
 
@@ -31,18 +32,28 @@
 <h1 class="agenda-title">Agenda @nomeExibicao</h1>
 
 <div class="calendar-card">
-    <div class="calendar-nav">
-        <a class="nav-arrow" asp-action="Calendario" asp-route-mes="@mesAnterior" asp-route-ano="@anoDoMesAnterior">&lsaquo;</a>
+    <div class="cal-head">
+        <div>
+            <p class="cal-ym">@Model.Mes.ToString("00") \ @Model.Ano</p>
+            <h2 class="cal-month">@mesesCompletos[Model.Mes]</h2>
+        </div>
+        <div class="cal-arrows">
+            <a class="nav-arrow" aria-label="Mês anterior" asp-action="Calendario" asp-route-mes="@mesAnterior" asp-route-ano="@anoDoMesAnterior">&lsaquo;</a>
+            <a class="nav-arrow" aria-label="Próximo mês" asp-action="Calendario" asp-route-mes="@mesSeguinte" asp-route-ano="@anoDoMesSeguinte">&rsaquo;</a>
+        </div>
+    </div>
 
-        <form method="get" asp-action="Calendario" id="formCalendario" style="display:flex; gap:8px;">
-            <select name="mes" onchange="document.getElementById('formCalendario').submit()">
+    <details class="cal-jump">
+        <summary>Ir para outro mês</summary>
+        <form method="get" asp-action="Calendario" id="formCalendario">
+            <select name="mes" aria-label="Mês" onchange="document.getElementById('formCalendario').submit()">
                 @for (int m = 1; m <= 12; m++)
                 {
                     if (m == Model.Mes) { <option value="@m" selected>@meses[m]</option> }
                     else { <option value="@m">@meses[m]</option> }
                 }
             </select>
-            <select name="ano" onchange="document.getElementById('formCalendario').submit()">
+            <select name="ano" aria-label="Ano" onchange="document.getElementById('formCalendario').submit()">
                 @for (int a = DateTime.Now.Year - 2; a <= DateTime.Now.Year + 2; a++)
                 {
                     if (a == Model.Ano) { <option value="@a" selected>@a</option> }
@@ -50,9 +61,7 @@
                 }
             </select>
         </form>
-
-        <a class="nav-arrow" asp-action="Calendario" asp-route-mes="@mesSeguinte" asp-route-ano="@anoDoMesSeguinte">&rsaquo;</a>
-    </div>
+    </details>
 
     <div class="calendar-grid">
         @foreach (var wd in weekdays)
@@ -66,10 +75,9 @@
             if (!dia.DoMesAtual) { classes += " muted"; }
             if (dia.QuantidadeAgendamentos > 0) { classes += " has-appt"; }
             if (dia.Hoje) { classes += " today"; }
+            var rotulo = dia.Data.ToString("d 'de' MMMM") + (dia.QuantidadeAgendamentos > 0 ? ", " + dia.QuantidadeAgendamentos + " agendamento(s)" : "");
 
-            <a class="@classes" asp-action="AgendaDia" asp-route-data="@dia.Data.ToString("yyyy-MM-dd")" title="@(dia.QuantidadeAgendamentos > 0 ? dia.QuantidadeAgendamentos + " agendamento(s)" : "")">
-                @dia.Data.Day
-            </a>
+            <a class="@classes" aria-label="@rotulo" asp-action="AgendaDia" asp-route-data="@dia.Data.ToString("yyyy-MM-dd")">@dia.Data.Day</a>
         }
     </div>
 </div>

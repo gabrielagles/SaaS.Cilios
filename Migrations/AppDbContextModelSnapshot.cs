@@ -156,6 +156,10 @@ namespace SaaS.Cilios.Migrations
 
                     MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<string>("CorPrincipal")
+                        .HasMaxLength(7)
+                        .HasColumnType("varchar(7)");
+
                     b.Property<string>("EmailContato")
                         .HasMaxLength(150)
                         .HasColumnType("varchar(150)");

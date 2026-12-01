@@ -2,6 +2,12 @@
 @{
     ViewData["Title"] = "Conta";
     var inicial = string.IsNullOrEmpty(Model.NomeExibicao) ? "R" : Model.NomeExibicao.Substring(0, 1).ToUpper();
+    var corAtual = CorHelper.Valida(Model.CorPrincipal) ? Model.CorPrincipal!.ToUpperInvariant() : SaaS.Cilios.Services.TemaCor.Padrao;
+    var coresProntas = new (string Nome, string Hex)[]
+    {
+        ("Rosa (padrão)", "#FC3B7F"), ("Vinho", "#B3265A"), ("Laranja", "#F2692E"),
+        ("Verde", "#1F9D6B"), ("Turquesa", "#0E9AA7"), ("Azul", "#2F6BFF"), ("Roxo", "#7B4DFF")
+    };
 }
 
 <h1>Conta</h1>
@@ -49,6 +55,27 @@
             <div class="field-note">Recebe o link do "esqueci a senha" e os avisos de agendamentos online.</div>
         </div>
 
+        <div class="field-group">
+            <span class="field-label" id="rotuloCor">Cor da agenda</span>
+            <input type="hidden" asp-for="CorPrincipal" value="@corAtual" id="corPrincipal" />
+            <div class="swatches" role="group" aria-labelledby="rotuloCor">
+                @foreach (var cor in coresProntas)
+                {
+                    <button type="button" class="swatch" data-cor="@cor.Hex" style="--sw:@cor.Hex" aria-label="@cor.Nome" aria-pressed="@(cor.Hex == corAtual ? "true" : "false")" title="@cor.Nome"></button>
+                }
+                <label class="swatch swatch-custom" title="Outra cor">
+                    <input type="color" id="corLivre" value="@corAtual" aria-label="Escolher outra cor" />
+                </label>
+            </div>
+            <div class="tema-preview" id="temaPreview" aria-hidden="true">
+                <span class="tp-day">12</span>
+                <span class="tp-btn">Confirmar</span>
+                <span class="tp-link">Ver agenda</span>
+            </div>
+            <span asp-validation-for="CorPrincipal" class="text-danger"></span>
+            <div class="field-note">Troca só a cor de destaque da sua agenda e da página de agendamento. O fundo creme e o azul do menu não mudam.</div>
+        </div>
+
         <div class="form-actions">
             <button type="submit" class="btn-pill">Salvar alterações</button>
         </div>
@@ -86,6 +113,36 @@
 
 @section Scripts {
     <script>
+        (function () {
+            var creme = [0xFE, 0xF1, 0xCF], papel = [0xFF, 0xFB, 0xF0], tinta = [0x1B, 0x1F, 0x3B], branco = [255, 255, 255];
+            function ler(h) { return [parseInt(h.substr(1, 2), 16), parseInt(h.substr(3, 2), 16), parseInt(h.substr(5, 2), 16)]; }
+            function hex(c) { return '#' + c.map(function (v) { return ('0' + Math.max(0, Math.min(255, Math.round(v))).toString(16)).slice(-2); }).join('').toUpperCase(); }
+            function lum(c) { var f = function (v) { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }; return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2]); }
+            function cr(a, b) { var x = lum(a), y = lum(b); if (x < y) { var t = x; x = y; y = t; } return (x + 0.05) / (y + 0.05); }
+            function mix(a, b, t) { return [a[0] * (1 - t) + b[0] * t, a[1] * (1 - t) + b[1] * t, a[2] * (1 - t) + b[2] * t]; }
+
+            var campo = document.getElementById('corPrincipal');
+            var livre = document.getElementById('corLivre');
+            var previa = document.getElementById('temaPreview');
+            var botoes = document.querySelectorAll('.swatch[data-cor]');
+
+            function aplicar(h) {
+                var c = ler(h), forte = c, t = 0;
+                while (Math.min(cr(forte, creme), cr(forte, papel)) < 4.5 && t < 1) { t += 0.03; forte = mix(c, [0, 0, 0], t); }
+                var sobre = cr(tinta, c) >= cr(branco, c) ? tinta : branco;
+                previa.style.setProperty('--brand', hex(c));
+                previa.style.setProperty('--brand-strong', hex(forte));
+                previa.style.setProperty('--brand-soft', hex(mix(c, papel, 0.86)));
+                previa.style.setProperty('--on-brand', hex(sobre));
+                campo.value = hex(c);
+                livre.value = hex(c).toLowerCase();
+                botoes.forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.cor.toUpperCase() === hex(c) ? 'true' : 'false'); });
+                previa.classList.toggle('tp-fraca', cr(c, creme) < 2.5);
+            }
+            botoes.forEach(function (b) { b.addEventListener('click', function () { aplicar(b.dataset.cor); }); });
+            livre.addEventListener('input', function () { aplicar(livre.value); });
+            aplicar(campo.value || '#FC3B7F');
+        })();
         document.getElementById('foto').addEventListener('change', function (e) {
             var arquivo = e.target.files[0];
             if (!arquivo) return;

@@ -1,0 +1,71 @@
+/* ===================================================================
+   Cílios — identidade visual e tokens
+   Aqui ficam as cores, as fontes e os raios. O resto do CSS só usa estas variáveis.
+   A cor principal (--brand e derivadas) é sobrescrita por estabelecimento: o servidor
+   injeta um bloco :root com os valores calculados (veja Services/TemaCor.cs).
+   =================================================================== */
+
+@font-face {
+    font-family: "Bricolage Grotesque";
+    src: url("/fonts/bricolage-grotesque-latin-wght-normal.woff2") format("woff2");
+    font-weight: 200 800;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: "Figtree";
+    src: url("/fonts/figtree-latin-wght-normal.woff2") format("woff2");
+    font-weight: 300 900;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: "Alex Brush";
+    src: url("/fonts/alex-brush-latin-400-normal.woff2") format("woff2");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
+:root {
+    /* identidade fixa */
+    --cream: #FEF1CF;      /* fundo das telas */
+    --paper: #FFFBF0;      /* superfícies: campos, listas, painéis */
+    --blue:  #0032A8;      /* navegação, títulos, links */
+    --ink:   #1B1F3B;      /* texto */
+    --ink-soft: #55597A;   /* texto secundário (6:1 sobre o creme) */
+    --line:  #E3D3A8;      /* linhas e bordas sobre o creme */
+    --line-strong: #CDB67B;
+    --mute:  #A39B80;      /* dias fora do mês, itens desativados */
+    --danger: #B3261E;
+    --ok: #1E6B45;
+
+    /* cor do estabelecimento (padrão do Cílios). Sobrescrita por TemaCor. */
+    --brand: #FC3B7F;       /* destaques e ações */
+    --brand-strong: #C72F64;/* versão para TEXTO e links (>= 4,5:1 sobre creme e papel) */
+    --brand-soft: #FFE0E0;  /* fundos suaves */
+    --on-brand: #1B1F3B;    /* texto sobre --brand */
+
+    /* tipografia */
+    --font-display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+    --font-body: "Figtree", "Segoe UI", system-ui, sans-serif;
+
+    /* formas: dois raios só (pílula fica para botões e campos) */
+    --r-md: 10px;
+    --r-lg: 14px;
+
+    /* superfícies sem sombra: um fio de borda basta */
+    --card-shadow: 0 0 0 1px var(--line);
+
+    /* nomes antigos da escala "rose-*": apontam para os papéis novos, para o CSS legado
+       continuar funcionando enquanto é migrado */
+    --rose-50:  var(--cream);   /* fundo de campos dentro de superfícies em papel */
+    --rose-100: var(--line);
+    --rose-200: var(--line);
+    --rose-300: var(--line-strong);
+    --rose-400: var(--ink-soft);
+    --rose-500: var(--brand-strong);
+    --rose-600: var(--brand-strong);
+    --rose-700: var(--blue);
+    --gold: #8A6100;
+}

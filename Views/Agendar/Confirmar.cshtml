@@ -9,7 +9,7 @@
 <a class="voltar-link" asp-action="Horarios" asp-route-servicoId="@Model.Servico.Id" asp-route-data="@Model.Inicio.ToString("yyyy-MM-dd")">&lsaquo; Trocar horário</a>
 
 <div class="svc-summary big">
-    <span class="svc-dot" style="background-color:@Model.Servico.Cor"></span>
+    <span class="svc-dot" style="background-color:@(CorHelper.Seguro(Model.Servico.Cor))"></span>
     <span class="svc-info">
         <strong>@Model.Servico.Nome</strong>
         <span>@Model.Inicio.ToString("dddd, dd 'de' MMMM") às @Model.Inicio.ToString("HH:mm")</span>

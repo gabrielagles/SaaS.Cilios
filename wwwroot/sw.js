@@ -1,13 +1,19 @@
 // Service Worker
-const CACHE_VERSION = "cilios-v3"; // <- suba esse número toda vez que quiser forçar atualização
+const CACHE_VERSION = "cilios-v4"; // <- suba esse número toda vez que quiser forçar atualização
 const APP_SHELL = [
+    "/css/tema.css",
     "/css/beauty-theme.css",
     "/css/site.css",
     "/manifest.json",
     "/offline.html",
     "/icons/icon-192.png",
     "/icons/icon-512.png",
-    "/js/offline-sync.js"
+    "/js/offline-sync.js",
+    "/lib/bootstrap/css/bootstrap.min.css",
+    "/lib/bootstrap/js/bootstrap.bundle.min.js",
+    "/fonts/bricolage-grotesque-latin-wght-normal.woff2",
+    "/fonts/figtree-latin-wght-normal.woff2",
+    "/fonts/alex-brush-latin-400-normal.woff2"
 ];
 
 self.addEventListener("install", (event) => {
@@ -39,7 +45,7 @@ self.addEventListener("fetch", (event) => {
                 return res;
             })
             .catch(() =>
-                caches.match(req).then((cached) => {
+                caches.match(req, { ignoreSearch: true }).then((cached) => {
                     if (cached) return cached;
                     if (req.mode === "navigate") return caches.match("/offline.html");
                 })

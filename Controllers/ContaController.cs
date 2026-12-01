@@ -57,6 +57,12 @@ public class ContaController : Controller
             }
         }
 
+        var erroCor = TemaCor.Validar(model.CorPrincipal);
+        if (erroCor != null)
+        {
+            ModelState.AddModelError(nameof(ConfiguracaoConta.CorPrincipal), erroCor);
+        }
+
         if (!ModelState.IsValid)
         {
             return View("Index", model);
@@ -68,6 +74,7 @@ public class ContaController : Controller
 
         config.NomeExibicao = model.NomeExibicao;
         config.NomePainel = model.NomePainel;
+        config.CorPrincipal = TemaCor.ParaGravar(model.CorPrincipal);
         config.EmailContato = string.IsNullOrWhiteSpace(model.EmailContato) ? null : model.EmailContato.Trim();
 
         if (foto != null && foto.Length > 0)

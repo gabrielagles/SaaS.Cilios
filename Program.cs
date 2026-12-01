@@ -108,8 +108,8 @@ app.MapGet("/manifest.json", (IConfiguration cfg) =>
         start_url = "/",
         scope = "/",
         display = "standalone",
-        background_color = "#FCF3F5",
-        theme_color = "#8A4E63",
+        background_color = "#FEF1CF",
+        theme_color = "#0032A8",
         icons = new[]
         {
             new { src = "/icons/icon-192.png", sizes = "192x192", type = "image/png" },

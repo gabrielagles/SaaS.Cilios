@@ -6,7 +6,7 @@
 <a class="voltar-link" asp-action="Data" asp-route-servicoId="@Model.Servico.Id" asp-route-mes="@Model.Dia.Month" asp-route-ano="@Model.Dia.Year">&lsaquo; Trocar dia</a>
 
 <div class="svc-summary">
-    <span class="svc-dot" style="background-color:@Model.Servico.Cor"></span>
+    <span class="svc-dot" style="background-color:@(CorHelper.Seguro(Model.Servico.Cor))"></span>
     <span class="svc-info">
         <strong>@Model.Servico.Nome</strong>
         <span>@Model.Servico.DuracaoTexto · R$ @Model.Servico.Preco.ToString("N2")</span>

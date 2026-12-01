@@ -1,0 +1,6 @@
+@* Tema do estabelecimento: tokens fixos (tema.css) + a cor principal calculada por TemaCor.
+   O modelo é só a cor guardada (#RRGGBB ou nulo). O bloco gerado contém apenas números hexadecimais. *@
+@using SaaS.Cilios.Services
+@model string
+<link rel="stylesheet" href="~/css/tema.css" asp-append-version="true" />
+<style>@Html.Raw(TemaCor.Css(Model))</style>

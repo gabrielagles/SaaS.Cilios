@@ -19,6 +19,11 @@ public class ConfiguracaoConta
     [Display(Name = "Nome do painel (aparece no topo)")]
     public string NomePainel { get; set; } = "Agenda";
 
+    // Cor principal da agenda (#RRGGBB). Nulo = paleta padrão do Cílios. Validada em TemaCor antes de ser gravada.
+    [StringLength(7)]
+    [Display(Name = "Cor da agenda")]
+    public string? CorPrincipal { get; set; }
+
     // Caminho relativo dentro de wwwroot, ex: "/uploads/perfil.jpg". Nulo = usa a inicial do nome.
     public string? FotoCaminho { get; set; }
 
