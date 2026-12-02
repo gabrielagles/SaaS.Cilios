@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using SaaS.Cilios.Data;
 using SaaS.Cilios.Models;
+using SaaS.Cilios.Services;
 using System.Globalization;
 
 namespace SaaS.Cilios.Controllers;
@@ -90,9 +91,18 @@ public class HorariosController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> SalvarRegras([Bind(Prefix = "Config")] ConfiguracaoAgenda config)
     {
-        if (!string.IsNullOrWhiteSpace(config.WhatsApp) && config.WhatsApp.Count(char.IsDigit) < 10)
+        // WhatsApp e Instagram aceitam link colado; a validação é feita aqui, depois de normalizar.
+        ModelState.Remove("Config.WhatsApp");
+        ModelState.Remove("Config.Instagram");
+        var whats = RedesSociais.WhatsApp(config.WhatsApp);
+        var insta = RedesSociais.UsuarioInstagram(config.Instagram);
+        if (!string.IsNullOrWhiteSpace(config.WhatsApp) && whats == null)
         {
-            ModelState.AddModelError("Config.WhatsApp", "Informe o DDD e o número.");
+            ModelState.AddModelError("Config.WhatsApp", "Informe o DDD e o número, ex.: (11) 99999-9999 ou o link wa.me.");
+        }
+        if (!string.IsNullOrWhiteSpace(config.Instagram) && insta == null)
+        {
+            ModelState.AddModelError("Config.Instagram", "Cole o link do perfil ou só o usuário, ex.: @seuestudio.");
         }
 
         if (!ModelState.IsValid)
@@ -115,7 +125,8 @@ public class HorariosController : Controller
         existente.DiasAFrente = config.DiasAFrente;
         existente.PassoMin = config.PassoMin;
         existente.CancelamentoHoras = config.CancelamentoHoras;
-        existente.WhatsApp = string.IsNullOrWhiteSpace(config.WhatsApp) ? null : config.WhatsApp.Trim();
+        existente.WhatsApp = whats;
+        existente.Instagram = insta;
 
         await _context.SaveChangesAsync();
         TempData["Sucesso"] = "Regras da agenda salvas.";

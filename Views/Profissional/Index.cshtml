@@ -1,0 +1,33 @@
+@model List<Profissional>
+@{ ViewData["Title"] = "Profissionais"; }
+
+<div class="list-header">
+    <h1>Profissionais</h1>
+    <a asp-action="Create" class="btn btn-primary">+ Nova profissional</a>
+</div>
+<p class="form-hint-plain">Quem aparece na sua página de agendamento. A cliente escolhe a profissional, depois o serviço e o horário.</p>
+
+@if (!Model.Any())
+{
+    <div class="table-empty">
+        <span class="script">Ninguém por aqui ainda</span>
+        <p>Sem profissionais cadastradas, a página de agendamento vai direto para os serviços.</p>
+    </div>
+}
+else
+{
+    <div class="pro-list">
+        @foreach (var p in Model)
+        {
+            <a class="pro-row @(p.Ativo ? "" : "is-off")" asp-action="Edit" asp-route-id="@p.Id">
+                <partial name="_FotoProfissional" model="p" />
+                <span class="pro-row-info">
+                    <strong>@p.Nome</strong>
+                    <span>@(p.Especialidade ?? "Sem especialidade")</span>
+                    <small>@(p.Servicos.Any() ? string.Join(" · ", p.Servicos.OrderBy(s => s.Nome).Select(s => s.Nome)) : "Faz todos os serviços")</small>
+                </span>
+                <span class="pro-row-status">@(p.Ativo ? "No site" : "Oculta")</span>
+            </a>
+        }
+    </div>
+}

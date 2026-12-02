@@ -1,0 +1,110 @@
+@model Profissional
+@{
+    var nova = Model.Id == 0;
+    ViewData["Title"] = nova ? "Nova profissional" : "Editar profissional";
+    var servicos = ViewBag.Servicos as List<Servico> ?? new();
+    var marcados = ViewBag.Marcados as HashSet<int> ?? new();
+}
+
+<div class="form-card">
+    <h1>@ViewData["Title"]</h1>
+
+    <form asp-action="@(nova ? "Create" : "Edit")" asp-route-id="@(nova ? null : Model.Id)" method="post" enctype="multipart/form-data">
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+        <div class="avatar-upload">
+            <div class="avatar-upload-preview">
+                @if (!string.IsNullOrEmpty(Model.FotoCaminho))
+                {
+                    <img id="avatarPreview" src="@Model.FotoCaminho?v=@Model.FotoVersao" alt="" />
+                }
+                else
+                {
+                    <div id="avatarPreview" class="avatar-upload-initial">@Model.Inicial</div>
+                }
+            </div>
+            <label for="foto" class="avatar-upload-btn" title="Escolher foto">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8a2 2 0 0 1 2-2h1.5l1-1.5h7l1 1.5H18a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8z" stroke-linejoin="round"/><circle cx="12" cy="13" r="3.5"/></svg>
+            </label>
+            <input type="file" name="foto" id="foto" class="avatar-upload-input" accept="image/png, image/jpeg, image/webp" />
+        </div>
+        <p class="avatar-upload-hint">
+            Foto quadrada fica melhor · JPG, PNG ou WEBP até 3 MB
+            @if (!nova && !string.IsNullOrEmpty(Model.FotoCaminho))
+            {
+                <br /><label class="remove-foto"><input type="checkbox" name="removerFoto" value="true" /> Remover foto</label>
+            }
+        </p>
+
+        <div class="field-group">
+            <label asp-for="Nome" class="field-label"></label>
+            <input asp-for="Nome" class="input-pill" placeholder="Ex.: Rafaela" />
+            <span asp-validation-for="Nome" class="text-danger"></span>
+        </div>
+
+        <div class="field-group">
+            <label asp-for="Especialidade" class="field-label"></label>
+            <input asp-for="Especialidade" class="input-pill" placeholder="Ex.: Lash designer" />
+            <span asp-validation-for="Especialidade" class="text-danger"></span>
+        </div>
+
+        <div class="field-group">
+            <span class="field-label">Serviços que ela faz</span>
+            @if (!servicos.Any())
+            {
+                <p class="field-note">Cadastre os serviços primeiro.</p>
+            }
+            else
+            {
+                <div class="check-grid">
+                    @foreach (var s in servicos)
+                    {
+                        <label class="check-chip">
+                            <input type="checkbox" name="servicoIds" value="@s.Id" checked="@marcados.Contains(s.Id)" />
+                            <span><i style="background:@CorHelper.Seguro(s.Cor)"></i>@s.Nome@(s.Ativo ? "" : " (inativo)")</span>
+                        </label>
+                    }
+                </div>
+                <div class="field-note">Nenhum marcado = ela faz todos os serviços.</div>
+            }
+        </div>
+
+        <div class="field-group">
+            <label asp-for="Ordem" class="field-label">Ordem na página</label>
+            <input asp-for="Ordem" type="number" min="0" max="999" inputmode="numeric" class="input-pill" style="max-width:120px;" />
+            <span asp-validation-for="Ordem" class="text-danger"></span>
+        </div>
+
+        <label class="toggle-row">
+            <input asp-for="Ativo" class="toggle-input" />
+            <span class="toggle-track"><span class="toggle-thumb"></span></span>
+            Aparece no agendamento online
+        </label>
+
+        <div class="form-actions">
+            <button type="submit" class="btn-pill">Salvar</button>
+            <a asp-action="Index" class="btn-pill-ghost">Cancelar</a>
+        </div>
+    </form>
+
+    @if (!nova)
+    {
+        <p style="text-align:center;margin-top:18px;"><a asp-action="Delete" asp-route-id="@Model.Id" class="link-danger">Excluir profissional</a></p>
+    }
+</div>
+
+@section Scripts {
+    <script>
+        document.getElementById('foto').addEventListener('change', function (e) {
+            var arquivo = e.target.files[0];
+            if (!arquivo) return;
+            var preview = document.getElementById('avatarPreview');
+            var reader = new FileReader();
+            reader.onload = function (ev) {
+                if (preview.tagName === 'IMG') { preview.src = ev.target.result; }
+                else { var img = document.createElement('img'); img.id = 'avatarPreview'; img.src = ev.target.result; preview.replaceWith(img); }
+            };
+            reader.readAsDataURL(arquivo);
+        });
+    </script>
+}

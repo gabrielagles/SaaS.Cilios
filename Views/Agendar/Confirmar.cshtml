@@ -6,7 +6,9 @@
     var siteKey = Config["Turnstile:SiteKey"];
 }
 
-<a class="voltar-link" asp-action="Horarios" asp-route-servicoId="@Model.Servico.Id" asp-route-data="@Model.Inicio.ToString("yyyy-MM-dd")">&lsaquo; Trocar horário</a>
+<a class="voltar-link" asp-action="Horarios" asp-route-servicoId="@Model.Servico.Id" asp-route-profissionalId="@Model.Profissional?.Id" asp-route-data="@Model.Inicio.ToString("yyyy-MM-dd")">&lsaquo; Trocar horário</a>
+
+<partial name="_ResumoProfissional" model="Model.Profissional" />
 
 <div class="svc-summary big">
     <span class="svc-dot" style="background-color:@(CorHelper.Seguro(Model.Servico.Cor))"></span>
@@ -26,6 +28,7 @@
 
 <form asp-action="ConfirmarPost" method="post" class="public-form">
     <input type="hidden" name="ServicoId" value="@Model.Servico.Id" />
+    <input type="hidden" name="ProfissionalId" value="@Model.Profissional?.Id" />
     <input type="hidden" name="Inicio" value="@Model.Inicio.ToString("yyyy-MM-dd'T'HH:mm")" />
 
     <div class="hp-field" aria-hidden="true">

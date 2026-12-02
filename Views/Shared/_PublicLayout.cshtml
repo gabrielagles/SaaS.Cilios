@@ -3,7 +3,13 @@
     var conta = Db.ConfiguracoesConta.FirstOrDefault();
     var nome = conta?.NomeExibicao ?? "Rafa";
     var painel = SaaS.Cilios.Services.Marca.Nome(conta?.NomePainel, Config);
-    var inicial = string.IsNullOrEmpty(nome) ? "R" : nome.Substring(0, 1).ToUpper();
+    var inicial = string.IsNullOrEmpty(painel) ? "V" : painel.Substring(0, 1).ToUpper();
+    var agendaCfg = Db.ConfiguracoesAgenda.Select(c => new { c.WhatsApp, c.Instagram }).FirstOrDefault();
+    var linkWhats = WhatsAppHelper.Link(agendaCfg?.WhatsApp, "Olá! Vim pela página de agendamento.");
+    var instagram = agendaCfg?.Instagram;
+    var linkInsta = string.IsNullOrWhiteSpace(instagram) ? null : "https://instagram.com/" + Uri.EscapeDataString(instagram);
+    var landing = ViewData["Landing"] is true;
+    var subtitulo = Config["App:Subtitulo"];
 }
 <!DOCTYPE html>
 <html lang="pt-br">
@@ -24,22 +30,48 @@
 </head>
 <body>
     <div class="beauty-shell">
-        <div class="public-brand">
-            @if (!string.IsNullOrEmpty(conta?.FotoCaminho))
-            {
-                <img src="@conta.FotoCaminho?v=@conta.FotoVersao" alt="" class="public-avatar"
-                     onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
-                <div class="public-avatar" style="display:none;">@inicial</div>
-            }
-            else
-            {
-                <div class="public-avatar">@inicial</div>
-            }
-            <div>
-                <p class="public-eyebrow">Agendamento online</p>
-                <h1 class="public-title">@painel</h1>
-            </div>
-        </div>
+        @if (landing)
+        {
+            <header class="landing-hero">
+                @if (!string.IsNullOrEmpty(conta?.FotoCaminho))
+                {
+                    <img src="@conta.FotoCaminho?v=@conta.FotoVersao" alt="" class="landing-logo"
+                         onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+                    <div class="landing-logo landing-logo-inicial" style="display:none;">@inicial</div>
+                }
+                else
+                {
+                    <img src="~/img/coroa.png" alt="" class="landing-crown" />
+                }
+                <h1 class="landing-title">@painel</h1>
+                @if (!string.IsNullOrWhiteSpace(subtitulo))
+                {
+                    <p class="landing-script">@subtitulo</p>
+                }
+                <span class="landing-divider" aria-hidden="true"></span>
+                <p class="landing-tagline">Agende seu horário online em poucos passos.</p>
+                <partial name="_RedesSociais" model="@((linkWhats, linkInsta, instagram))" />
+            </header>
+        }
+        else
+        {
+            <a class="public-brand" asp-controller="Agendar" asp-action="Index">
+                @if (!string.IsNullOrEmpty(conta?.FotoCaminho))
+                {
+                    <img src="@conta.FotoCaminho?v=@conta.FotoVersao" alt="" class="public-avatar"
+                         onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+                    <div class="public-avatar" style="display:none;">@inicial</div>
+                }
+                else
+                {
+                    <div class="public-avatar">@inicial</div>
+                }
+                <div>
+                    <p class="public-eyebrow">Agendamento online</p>
+                    <p class="public-title">@painel</p>
+                </div>
+            </a>
+        }
 
         @if (TempData["Sucesso"] != null)
         {
@@ -52,7 +84,13 @@
 
         @RenderBody()
 
-        <p class="public-footer">Seus dados são usados apenas para o seu agendamento.</p>
+        <footer class="public-footer">
+            @if (!landing)
+            {
+                <partial name="_RedesSociais" model="@((linkWhats, linkInsta, instagram))" />
+            }
+            <p>Seus dados são usados apenas para o seu agendamento.</p>
+        </footer>
     </div>
     @await RenderSectionAsync("Scripts", required: false)
 </body>

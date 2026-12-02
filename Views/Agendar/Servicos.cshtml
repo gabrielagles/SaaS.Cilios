@@ -1,0 +1,22 @@
+@model AgendarServicosViewModel
+@{
+    ViewData["Title"] = "Escolha o procedimento";
+}
+
+<a class="voltar-link" asp-action="Index">&lsaquo; Trocar profissional</a>
+
+<partial name="_ResumoProfissional" model="Model.Profissional" />
+
+<h2 class="public-step"><span class="step-num">2</span> Escolha o procedimento</h2>
+
+@foreach (var s in Model.Servicos)
+{
+    <a class="svc-card" asp-action="Data" asp-route-servicoId="@s.Id" asp-route-profissionalId="@Model.Profissional.Id">
+        <span class="svc-dot" style="background-color:@(CorHelper.Seguro(s.Cor))"></span>
+        <span class="svc-info">
+            <strong>@s.Nome</strong>
+            <span>@s.DuracaoTexto</span>
+        </span>
+        <span class="svc-price">R$ @s.Preco.ToString("N2")</span>
+    </a>
+}

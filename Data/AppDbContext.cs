@@ -13,6 +13,7 @@ public class AppDbContext : DbContext
     public DbSet<ConfiguracaoAgenda> ConfiguracoesAgenda => Set<ConfiguracaoAgenda>();
     public DbSet<HorarioFuncionamento> HorariosFuncionamento => Set<HorarioFuncionamento>();
     public DbSet<BloqueioAgenda> Bloqueios => Set<BloqueioAgenda>();
+    public DbSet<Profissional> Profissionais => Set<Profissional>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -21,6 +22,19 @@ public class AppDbContext : DbContext
             .WithMany()
             .HasForeignKey(a => a.ServicoId)
             .OnDelete(DeleteBehavior.Restrict);
+
+        // Apagar uma profissional não apaga o histórico: os agendamentos dela ficam sem profissional.
+        modelBuilder.Entity<Agendamento>()
+            .HasOne(a => a.Profissional)
+            .WithMany()
+            .HasForeignKey(a => a.ProfissionalId)
+            .OnDelete(DeleteBehavior.SetNull);
+
+        // Serviços que cada profissional faz (tabela de ligação ProfissionalServicos)
+        modelBuilder.Entity<Profissional>()
+            .HasMany(p => p.Servicos)
+            .WithMany()
+            .UsingEntity(j => j.ToTable("ProfissionalServicos"));
 
         modelBuilder.Entity<Servico>().Property(s => s.Preco).HasPrecision(10, 2);
         modelBuilder.Entity<Agendamento>().Property(a => a.Valor).HasPrecision(10, 2);    

@@ -16,7 +16,9 @@ public class DadosAgenda
 public static class Disponibilidade
 {
     // Carrega os dados necessários para calcular horários entre "de" e "ate".
-    public static async Task<DadosAgenda> CarregarAsync(AppDbContext context, DateTime de, DateTime ate)
+    // Com profissionalId, só contam os agendamentos dela (e os sem profissional, que ocupam todas).
+    // Sem profissionalId, contam todos (estúdio sem profissionais cadastradas).
+    public static async Task<DadosAgenda> CarregarAsync(AppDbContext context, DateTime de, DateTime ate, int? profissionalId = null)
     {
         var janelaInicio = de.Date.AddDays(-1);
         var janelaFim = ate.Date.AddDays(2);
@@ -26,7 +28,7 @@ public static class Disponibilidade
         var bloqueios = await context.Bloqueios
             .Where(b => b.Fim > janelaInicio && b.Inicio < janelaFim)
             .ToListAsync();
-        var agendamentos = await context.Agendamentos
+        var agendamentos = await AgendaRegras.DaAgenda(context.Agendamentos, profissionalId)
             .Where(a => a.Status != StatusAgendamento.Cancelado
                         && a.DataHora >= janelaInicio && a.DataHora < janelaFim)
             .ToListAsync();
