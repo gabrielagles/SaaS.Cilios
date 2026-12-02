@@ -7,9 +7,23 @@ public class DiaAgendar
     public bool Livre { get; set; }
 }
 
+public class AgendarInicioViewModel
+{
+    public List<Profissional> Profissionais { get; set; } = new();
+    public List<Servico> Servicos { get; set; } = new();
+    public bool Disponivel { get; set; }
+}
+
+public class AgendarServicosViewModel
+{
+    public Profissional Profissional { get; set; } = null!;
+    public List<Servico> Servicos { get; set; } = new();
+}
+
 public class AgendarDataViewModel
 {
     public Servico Servico { get; set; } = null!;
+    public Profissional? Profissional { get; set; }
     public int Mes { get; set; }
     public int Ano { get; set; }
     public List<DiaAgendar> Dias { get; set; } = new();
@@ -24,6 +38,7 @@ public class AgendarDataViewModel
 public class AgendarHorariosViewModel
 {
     public Servico Servico { get; set; } = null!;
+    public Profissional? Profissional { get; set; }
     public DateTime Dia { get; set; }
     public List<DateTime> Horarios { get; set; } = new();
 }
@@ -31,6 +46,7 @@ public class AgendarHorariosViewModel
 public class AgendarConfirmarViewModel
 {
     public Servico Servico { get; set; } = null!;
+    public Profissional? Profissional { get; set; }
     public DateTime Inicio { get; set; }
     public string? Nome { get; set; }
     public string? Telefone { get; set; }
@@ -41,6 +57,7 @@ public class AgendarConfirmarViewModel
 public class ConfirmarForm
 {
     public int ServicoId { get; set; }
+    public int? ProfissionalId { get; set; }
     public string? Inicio { get; set; }
     public string? Nome { get; set; }
     public string? Telefone { get; set; }

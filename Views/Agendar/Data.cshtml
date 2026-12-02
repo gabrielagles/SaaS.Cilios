@@ -5,7 +5,16 @@
     var semana = new[] { "Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb" };
 }
 
-<a class="voltar-link" asp-action="Index">&lsaquo; Trocar procedimento</a>
+@if (Model.Profissional != null)
+{
+    <a class="voltar-link" asp-action="Servicos" asp-route-profissionalId="@Model.Profissional.Id">&lsaquo; Trocar procedimento</a>
+}
+else
+{
+    <a class="voltar-link" asp-action="Index">&lsaquo; Trocar procedimento</a>
+}
+
+<partial name="_ResumoProfissional" model="Model.Profissional" />
 
 <div class="svc-summary">
     <span class="svc-dot" style="background-color:@(CorHelper.Seguro(Model.Servico.Cor))"></span>
@@ -15,7 +24,7 @@
     </span>
 </div>
 
-<h2 class="public-step">Escolha o dia</h2>
+<h2 class="public-step"><span class="step-num">@(Model.Profissional != null ? 3 : 2)</span> Escolha o dia</h2>
 
 <div class="calendar-card">
     <div class="cal-head">
@@ -26,7 +35,7 @@
         <div class="cal-arrows">
             @if (Model.TemAnterior)
             {
-                <a class="nav-arrow" aria-label="Mês anterior" asp-action="Data" asp-route-servicoId="@Model.Servico.Id" asp-route-mes="@Model.MesAnterior" asp-route-ano="@Model.AnoAnterior">&lsaquo;</a>
+                <a class="nav-arrow" aria-label="Mês anterior" asp-action="Data" asp-route-servicoId="@Model.Servico.Id" asp-route-profissionalId="@Model.Profissional?.Id" asp-route-mes="@Model.MesAnterior" asp-route-ano="@Model.AnoAnterior">&lsaquo;</a>
             }
             else
             {
@@ -34,7 +43,7 @@
             }
             @if (Model.TemProximo)
             {
-                <a class="nav-arrow" aria-label="Próximo mês" asp-action="Data" asp-route-servicoId="@Model.Servico.Id" asp-route-mes="@Model.MesSeguinte" asp-route-ano="@Model.AnoSeguinte">&rsaquo;</a>
+                <a class="nav-arrow" aria-label="Próximo mês" asp-action="Data" asp-route-servicoId="@Model.Servico.Id" asp-route-profissionalId="@Model.Profissional?.Id" asp-route-mes="@Model.MesSeguinte" asp-route-ano="@Model.AnoSeguinte">&rsaquo;</a>
             }
             else
             {
@@ -52,7 +61,7 @@
         {
             if (dia.Livre)
             {
-                <a class="day free" aria-label="@dia.Data.ToString("d 'de' MMMM"), com horários livres" asp-action="Horarios" asp-route-servicoId="@Model.Servico.Id" asp-route-data="@dia.Data.ToString("yyyy-MM-dd")">@dia.Data.Day</a>
+                <a class="day free" aria-label="@dia.Data.ToString("d 'de' MMMM"), com horários livres" asp-action="Horarios" asp-route-servicoId="@Model.Servico.Id" asp-route-profissionalId="@Model.Profissional?.Id" asp-route-data="@dia.Data.ToString("yyyy-MM-dd")">@dia.Data.Day</a>
             }
             else
             {

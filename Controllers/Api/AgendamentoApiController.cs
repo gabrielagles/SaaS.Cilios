@@ -26,6 +26,7 @@ public class AgendamentoApiController : ControllerBase
         public string ClienteNome { get; set; } = string.Empty;
         public string? ClienteTelefone { get; set; }
         public int ServicoId { get; set; }
+        public int? ProfissionalId { get; set; }
         public DateTime DataHora { get; set; }
         public int DuracaoMinutos { get; set; }
         public decimal Valor { get; set; }
@@ -50,8 +51,12 @@ public class AgendamentoApiController : ControllerBase
         var duracao = input.DuracaoMinutos > 0 ? input.DuracaoMinutos : servico.DuracaoMinutos;
         duracao = Math.Clamp(duracao, 5, 720);
 
+        // Profissional que não existe mais (apagada enquanto o celular estava offline) vira "sem profissional".
+        int? profissionalId = input.ProfissionalId is int pid && await _context.Profissionais.AnyAsync(p => p.Id == pid) ? pid : null;
+
         var agendamento = new Agendamento
         {
+            ProfissionalId = profissionalId,
             ClienteNome = input.ClienteNome,
             ClienteTelefone = input.ClienteTelefone,
             ServicoId = input.ServicoId,

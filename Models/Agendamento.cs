@@ -23,6 +23,14 @@ public class Agendamento
     [ForeignKey(nameof(ServicoId))]
     public Servico? Servico { get; set; }
 
+    // Profissional que atende. Nulo = agendamento sem profissional definida (ex.: os antigos);
+    // esses ocupam o horário de todas as profissionais, por segurança.
+    [Display(Name = "Profissional")]
+    public int? ProfissionalId { get; set; }
+
+    [ForeignKey(nameof(ProfissionalId))]
+    public Profissional? Profissional { get; set; }
+
     [Required(ErrorMessage = "Informe a data e horário")]
     [Display(Name = "Data e Hora")]
     [DataType(DataType.DateTime)]

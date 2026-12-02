@@ -131,11 +131,16 @@
             </div>
             <div class="field-group">
                 <label asp-for="Config.WhatsApp" class="field-label"></label>
-                <input asp-for="Config.WhatsApp" type="tel" inputmode="tel" class="input-pill" placeholder="(11) 90000-0000" />
+                <input asp-for="Config.WhatsApp" type="text" inputmode="tel" maxlength="200" class="input-pill" placeholder="(11) 90000-0000 ou link wa.me" />
                 <span asp-validation-for="Config.WhatsApp" class="text-danger"></span>
             </div>
+            <div class="field-group">
+                <label asp-for="Config.Instagram" class="field-label"></label>
+                <input asp-for="Config.Instagram" maxlength="200" class="input-pill" placeholder="Link do perfil ou usuário" autocapitalize="off" autocomplete="off" />
+                <span asp-validation-for="Config.Instagram" class="text-danger"></span>
+            </div>
         </div>
-        <p class="field-note" style="margin-top:-6px;">O intervalo é o tempo livre depois de cada atendimento (limpeza, descanso). A cliente só cancela sozinha até esse número de horas antes do horário. O WhatsApp aparece na página pública para ela falar com você.</p>
+        <p class="field-note" style="margin-top:-6px;">O intervalo é o tempo livre depois de cada atendimento (limpeza, descanso). A cliente só cancela sozinha até esse número de horas antes do horário. O WhatsApp e o Instagram aparecem como ícones na página de agendamento.</p>
 
         <div class="form-actions" style="margin-top:20px;">
             <button type="submit" class="btn-pill">Salvar regras</button>
