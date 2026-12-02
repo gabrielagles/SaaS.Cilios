@@ -2,6 +2,7 @@
 @{
     ViewData["Title"] = "Novo Agendamento";
     var servicos = (List<Servico>)ViewBag.Servicos;
+    var profissionais = ViewBag.Profissionais as List<Profissional> ?? new();
     var conflitos = ViewBag.Conflitos as List<Agendamento>;
 }
 
@@ -34,6 +35,21 @@
             </select>
             <span asp-validation-for="ServicoId" class="text-danger"></span>
         </div>
+
+        @if (profissionais.Any())
+        {
+            <div class="field-group">
+                <label asp-for="ProfissionalId" class="field-label"></label>
+                <select asp-for="ProfissionalId" class="input-pill select-pill">
+                    <option value="">Sem profissional definida</option>
+                    @foreach (var p in profissionais)
+                    {
+                        <option value="@p.Id">@p.Nome@(p.Ativo ? "" : " (inativa)")</option>
+                    }
+                </select>
+                <span asp-validation-for="ProfissionalId" class="text-danger"></span>
+            </div>
+        }
 
         <div class="field-row">
             <div class="field-group">
@@ -80,7 +96,7 @@
                 <ul>
                     @foreach (var c in conflitos)
                     {
-                        <li>@c.DataHora.ToString("dd/MM HH'h'mm") – @c.Fim.ToString("HH'h'mm") · @c.ClienteNome (@c.Servico?.Nome)</li>
+                        <li>@c.DataHora.ToString("dd/MM HH'h'mm") – @c.Fim.ToString("HH'h'mm") · @c.ClienteNome (@c.Servico?.Nome)@(c.Profissional != null ? " · " + c.Profissional.Nome : "")</li>
                     }
                 </ul>
                 <label class="toggle-row">

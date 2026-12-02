@@ -116,6 +116,7 @@ public class HorariosController : Controller
         existente.PassoMin = config.PassoMin;
         existente.CancelamentoHoras = config.CancelamentoHoras;
         existente.WhatsApp = string.IsNullOrWhiteSpace(config.WhatsApp) ? null : config.WhatsApp.Trim();
+        existente.Instagram = string.IsNullOrWhiteSpace(config.Instagram) ? null : config.Instagram.Trim().TrimStart('@');
 
         await _context.SaveChangesAsync();
         TempData["Sucesso"] = "Regras da agenda salvas.";

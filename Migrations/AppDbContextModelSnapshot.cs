@@ -22,6 +22,21 @@ namespace SaaS.Cilios.Migrations
 
             MySqlModelBuilderExtensions.AutoIncrementColumns(modelBuilder);
 
+            modelBuilder.Entity("ProfissionalServico", b =>
+                {
+                    b.Property<int>("ProfissionalId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ServicosId")
+                        .HasColumnType("int");
+
+                    b.HasKey("ProfissionalId", "ServicosId");
+
+                    b.HasIndex("ServicosId");
+
+                    b.ToTable("ProfissionalServicos", (string)null);
+                });
+
             modelBuilder.Entity("SaaS.Cilios.Models.Agendamento", b =>
                 {
                     b.Property<int>("Id")
@@ -64,6 +79,9 @@ namespace SaaS.Cilios.Migrations
                     b.Property<int>("Origem")
                         .HasColumnType("int");
 
+                    b.Property<int?>("ProfissionalId")
+                        .HasColumnType("int");
+
                     b.Property<int>("ServicoId")
                         .HasColumnType("int");
 
@@ -78,6 +96,8 @@ namespace SaaS.Cilios.Migrations
 
                     b.HasIndex("CodigoPublico")
                         .IsUnique();
+
+                    b.HasIndex("ProfissionalId");
 
                     b.HasIndex("ServicoId");
 
@@ -123,6 +143,10 @@ namespace SaaS.Cilios.Migrations
 
                     b.Property<int>("DiasAFrente")
                         .HasColumnType("int");
+
+                    b.Property<string>("Instagram")
+                        .HasMaxLength(40)
+                        .HasColumnType("varchar(40)");
 
                     b.Property<int>("IntervaloMin")
                         .HasColumnType("int");
@@ -218,6 +242,40 @@ namespace SaaS.Cilios.Migrations
                     b.ToTable("HorariosFuncionamento");
                 });
 
+            modelBuilder.Entity("SaaS.Cilios.Models.Profissional", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("Ativo")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<string>("Especialidade")
+                        .HasMaxLength(80)
+                        .HasColumnType("varchar(80)");
+
+                    b.Property<string>("FotoCaminho")
+                        .HasColumnType("longtext");
+
+                    b.Property<int>("FotoVersao")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Nome")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("varchar(80)");
+
+                    b.Property<int>("Ordem")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Profissionais");
+                });
+
             modelBuilder.Entity("SaaS.Cilios.Models.Servico", b =>
                 {
                     b.Property<int>("Id")
@@ -250,13 +308,35 @@ namespace SaaS.Cilios.Migrations
                     b.ToTable("Servicos");
                 });
 
+            modelBuilder.Entity("ProfissionalServico", b =>
+                {
+                    b.HasOne("SaaS.Cilios.Models.Profissional", null)
+                        .WithMany()
+                        .HasForeignKey("ProfissionalId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("SaaS.Cilios.Models.Servico", null)
+                        .WithMany()
+                        .HasForeignKey("ServicosId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("SaaS.Cilios.Models.Agendamento", b =>
                 {
+                    b.HasOne("SaaS.Cilios.Models.Profissional", "Profissional")
+                        .WithMany()
+                        .HasForeignKey("ProfissionalId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
                     b.HasOne("SaaS.Cilios.Models.Servico", "Servico")
                         .WithMany()
                         .HasForeignKey("ServicoId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+
+                    b.Navigation("Profissional");
 
                     b.Navigation("Servico");
                 });

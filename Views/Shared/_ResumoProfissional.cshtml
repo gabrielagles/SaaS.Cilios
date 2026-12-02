@@ -1,0 +1,16 @@
+@* Faixa "com <profissional>" nas etapas da página pública. Não aparece quando o estúdio não usa profissionais. *@
+@model Profissional?
+@if (Model != null)
+{
+    <div class="pro-summary">
+        <partial name="_FotoProfissional" model="Model" />
+        <span class="pro-summary-info">
+            <small>Atendimento com</small>
+            <strong>@Model.Nome</strong>
+        </span>
+        @if (!string.IsNullOrWhiteSpace(Model.Especialidade))
+        {
+            <span class="pro-summary-tag">@Model.Especialidade</span>
+        }
+    </div>
+}

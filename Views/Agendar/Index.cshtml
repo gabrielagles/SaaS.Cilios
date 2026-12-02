@@ -1,23 +1,40 @@
-@model List<Servico>
+@model AgendarInicioViewModel
 @{
     ViewData["Title"] = "Agende seu horário";
-    var disponivel = ViewBag.Disponivel is bool ok && ok;
+    ViewData["Landing"] = true;
 }
 
-<h2 class="public-step">Escolha o procedimento</h2>
-
-@if (!disponivel)
+@if (!Model.Disponivel)
 {
     <div class="table-empty">
         <span class="script">Em breve</span>
         <p>A agenda online ainda não está disponível. Fale com a gente pelo WhatsApp.</p>
     </div>
 }
+else if (Model.Profissionais.Any())
+{
+    <h2 class="public-step landing-step"><span class="step-num">1</span> Escolha a profissional</h2>
+    <div class="pro-grid @(Model.Profissionais.Count == 1 ? "is-single" : "")">
+        @foreach (var p in Model.Profissionais)
+        {
+            <a class="pro-card" asp-action="Servicos" asp-route-profissionalId="@p.Id">
+                <partial name="_FotoProfissional" model="p" />
+                <strong>@p.Nome</strong>
+                @if (!string.IsNullOrWhiteSpace(p.Especialidade))
+                {
+                    <span>@p.Especialidade</span>
+                }
+                <em class="pro-card-cta">Ver horários &rsaquo;</em>
+            </a>
+        }
+    </div>
+}
 else
 {
-    foreach (var s in Model)
+    <h2 class="public-step landing-step"><span class="step-num">1</span> Escolha o procedimento</h2>
+    foreach (var s in Model.Servicos)
     {
-        <a class="svc-card" asp-controller="Agendar" asp-action="Data" asp-route-servicoId="@s.Id">
+        <a class="svc-card" asp-action="Data" asp-route-servicoId="@s.Id">
             <span class="svc-dot" style="background-color:@(CorHelper.Seguro(s.Cor))"></span>
             <span class="svc-info">
                 <strong>@s.Nome</strong>

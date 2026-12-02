@@ -1,0 +1,10 @@
+@* Foto redonda da profissional, ou a inicial quando não há foto. *@
+@model Profissional
+@if (!string.IsNullOrEmpty(Model.FotoCaminho))
+{
+    <img class="pro-foto" src="@Model.FotoCaminho?v=@Model.FotoVersao" alt="" loading="lazy" />
+}
+else
+{
+    <span class="pro-foto pro-foto-inicial" aria-hidden="true">@Model.Inicial</span>
+}

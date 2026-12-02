@@ -44,6 +44,8 @@ public class AgendamentoController : Controller
     public async Task<IActionResult> Create(Agendamento agendamento, bool encaixar = false)
     {
         ModelState.Remove(nameof(Agendamento.Servico));
+        ModelState.Remove(nameof(Agendamento.Profissional));
+        await ValidarProfissionalAsync(agendamento);
 
         agendamento.Status = StatusAgendamento.Confirmado;
         agendamento.Origem = OrigemAgendamento.Admin;
@@ -53,7 +55,7 @@ public class AgendamentoController : Controller
         // mesmo assim marcando a opção que aparece junto do aviso.
         if (ModelState.IsValid && !encaixar)
         {
-            var conflitos = await AgendaRegras.ConflitosAsync(_context, agendamento.DataHora, agendamento.DuracaoMinutos);
+            var conflitos = await AgendaRegras.ConflitosAsync(_context, agendamento.DataHora, agendamento.DuracaoMinutos, null, agendamento.ProfissionalId);
             if (conflitos.Any())
             {
                 ViewBag.Conflitos = conflitos;
@@ -92,10 +94,12 @@ public class AgendamentoController : Controller
         if (id != agendamento.Id) return NotFound();
 
         ModelState.Remove(nameof(Agendamento.Servico));
+        ModelState.Remove(nameof(Agendamento.Profissional));
+        await ValidarProfissionalAsync(agendamento);
 
         if (ModelState.IsValid && !encaixar)
         {
-            var conflitos = await AgendaRegras.ConflitosAsync(_context, agendamento.DataHora, agendamento.DuracaoMinutos, agendamento.Id);
+            var conflitos = await AgendaRegras.ConflitosAsync(_context, agendamento.DataHora, agendamento.DuracaoMinutos, agendamento.Id, agendamento.ProfissionalId);
             if (conflitos.Any())
             {
                 ViewBag.Conflitos = conflitos;
@@ -113,6 +117,7 @@ public class AgendamentoController : Controller
             existente.ClienteNome = agendamento.ClienteNome;
             existente.ClienteTelefone = agendamento.ClienteTelefone;
             existente.ServicoId = agendamento.ServicoId;
+            existente.ProfissionalId = agendamento.ProfissionalId;
             existente.DataHora = agendamento.DataHora;
             existente.DuracaoMinutos = agendamento.DuracaoMinutos;
             existente.Valor = agendamento.Valor;
@@ -303,7 +308,7 @@ public class AgendamentoController : Controller
         if (agendamento.Status == StatusAgendamento.Cancelado)
         {
             var conflitos = await AgendaRegras.ConflitosAsync(
-                _context, agendamento.DataHora, agendamento.DuracaoMinutos, agendamento.Id);
+                _context, agendamento.DataHora, agendamento.DuracaoMinutos, agendamento.Id, agendamento.ProfissionalId);
 
             if (conflitos.Any())
             {
@@ -337,5 +342,17 @@ public class AgendamentoController : Controller
             .OrderBy(s => s.Nome)
             .ToListAsync();
         ViewBag.Servicos = servicos;
+        ViewBag.Profissionais = await _context.Profissionais
+            .OrderBy(p => p.Ordem).ThenBy(p => p.Nome)
+            .ToListAsync();
+    }
+
+    // Profissional é opcional; se vier, precisa existir.
+    private async Task ValidarProfissionalAsync(Agendamento agendamento)
+    {
+        if (agendamento.ProfissionalId is int pid && !await _context.Profissionais.AnyAsync(p => p.Id == pid))
+        {
+            ModelState.AddModelError(nameof(Agendamento.ProfissionalId), "Profissional não encontrada.");
+        }
     }
 }

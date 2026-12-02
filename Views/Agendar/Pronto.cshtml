@@ -6,7 +6,8 @@
     var cfg = Db.ConfiguracoesAgenda.FirstOrDefault();
     var horas = cfg?.CancelamentoHoras ?? 12;
     var linkCancelar = Url.Action("Cancelar", "Agendar", new { codigo = Model.CodigoPublico }, Context.Request.Scheme);
-    var mensagem = $"Olá! Acabei de agendar {Model.Servico?.Nome} para {Model.DataHora:dd/MM} às {Model.DataHora:HH'h'mm}. Meu nome é {Model.ClienteNome}.";
+    var comQuem = Model.Profissional != null ? $" com {Model.Profissional.Nome}" : "";
+    var mensagem = $"Olá! Acabei de agendar {Model.Servico?.Nome}{comQuem} para {Model.DataHora:dd/MM} às {Model.DataHora:HH'h'mm}. Meu nome é {Model.ClienteNome}.";
     var whatsapp = WhatsAppHelper.Link(cfg?.WhatsApp, mensagem);
 }
 
@@ -17,6 +18,10 @@
     <h2>Horário confirmado!</h2>
     <p class="done-when">@Model.DataHora.ToString("dddd, dd 'de' MMMM") às @Model.DataHora.ToString("HH:mm")</p>
     <p class="done-what">@Model.Servico?.Nome · @DuracaoHelper.Texto(Model.DuracaoMinutos) · R$ @Model.Valor.ToString("N2")</p>
+    @if (Model.Profissional != null)
+    {
+        <p class="done-what">com @Model.Profissional.Nome</p>
+    }
     <p class="done-who">em nome de @Model.ClienteNome</p>
 </div>
 

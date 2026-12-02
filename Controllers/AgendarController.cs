@@ -35,22 +35,51 @@ public class AgendarController : Controller
         _email = email;
     }
 
-    // 1) Escolher o procedimento
+    // 1) Página inicial: escolher a profissional (ou o serviço, se o estúdio não cadastrou profissionais)
     [HttpGet("")]
     public async Task<IActionResult> Index()
     {
         var servicos = await _context.Servicos.Where(s => s.Ativo).OrderBy(s => s.Nome).ToListAsync();
         var temHorarios = await _context.HorariosFuncionamento.AnyAsync();
-        ViewBag.Disponivel = temHorarios && servicos.Any();
-        return View(servicos);
+
+        var profissionais = (await _context.Profissionais
+                .Include(p => p.Servicos)
+                .Where(p => p.Ativo)
+                .OrderBy(p => p.Ordem).ThenBy(p => p.Nome)
+                .ToListAsync())
+            .Where(p => ServicosDa(p, servicos).Any())   // só quem tem ao menos um serviço ativo
+            .ToList();
+
+        return View(new AgendarInicioViewModel
+        {
+            Profissionais = profissionais,
+            Servicos = servicos,
+            Disponivel = temHorarios && servicos.Any()
+        });
+    }
+
+    // 1b) Serviços da profissional escolhida
+    [HttpGet("servicos")]
+    public async Task<IActionResult> Servicos(int profissionalId)
+    {
+        var profissional = await _context.Profissionais
+            .Include(p => p.Servicos)
+            .FirstOrDefaultAsync(p => p.Id == profissionalId && p.Ativo);
+        if (profissional == null) return RedirectToAction(nameof(Index));
+
+        var ativos = await _context.Servicos.Where(s => s.Ativo).OrderBy(s => s.Nome).ToListAsync();
+        var servicos = ServicosDa(profissional, ativos);
+        if (!servicos.Any()) return RedirectToAction(nameof(Index));
+
+        return View(new AgendarServicosViewModel { Profissional = profissional, Servicos = servicos });
     }
 
     // 2) Escolher o dia (calendário só com dias que têm vaga)
     [HttpGet("data")]
-    public async Task<IActionResult> Data(int servicoId, int? mes, int? ano)
+    public async Task<IActionResult> Data(int servicoId, int? profissionalId, int? mes, int? ano)
     {
-        var servico = await ObterServicoAtivoAsync(servicoId);
-        if (servico == null) return RedirectToAction(nameof(Index));
+        var (ok, servico, profissional) = await ResolverAsync(servicoId, profissionalId);
+        if (!ok) return RedirectToAction(nameof(Index));
 
         var agora = DateTime.Now;
         var hoje = agora.Date;
@@ -67,7 +96,7 @@ public class AgendarController : Controller
         var inicioGrade = primeiro.AddDays(-(int)primeiro.DayOfWeek);
         var fimGrade = ultimo.AddDays(6 - (int)ultimo.DayOfWeek);
 
-        var dados = await Disponibilidade.CarregarAsync(_context, inicioGrade, fimGrade);
+        var dados = await Disponibilidade.CarregarAsync(_context, inicioGrade, fimGrade, profissional?.Id);
         var comVaga = Disponibilidade.DiasComVaga(dados, inicioGrade, fimGrade, servico.DuracaoMinutos, agora);
 
         var mesAtual = new DateTime(hoje.Year, hoje.Month, 1);
@@ -83,7 +112,8 @@ public class AgendarController : Controller
 
         return View(new AgendarDataViewModel
         {
-            Servico = servico,
+            Servico = servico!,
+            Profissional = profissional,
             Mes = mesSel,
             Ano = anoSel,
             Dias = dias,
@@ -98,40 +128,40 @@ public class AgendarController : Controller
 
     // 3) Escolher o horário
     [HttpGet("horarios")]
-    public async Task<IActionResult> Horarios(int servicoId, string? data)
+    public async Task<IActionResult> Horarios(int servicoId, int? profissionalId, string? data)
     {
-        var servico = await ObterServicoAtivoAsync(servicoId);
-        if (servico == null) return RedirectToAction(nameof(Index));
+        var (ok, servico, profissional) = await ResolverAsync(servicoId, profissionalId);
+        if (!ok) return RedirectToAction(nameof(Index));
 
         if (!DateTime.TryParseExact(data, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var dia))
         {
-            return RedirectToAction(nameof(Data), new { servicoId });
+            return RedirectToAction(nameof(Data), new { servicoId, profissionalId = profissional?.Id });
         }
 
-        var livres = await HorariosDoDiaAsync(servico, dia);
-        return View(new AgendarHorariosViewModel { Servico = servico, Dia = dia.Date, Horarios = livres });
+        var livres = await HorariosDoDiaAsync(servico!, profissional, dia);
+        return View(new AgendarHorariosViewModel { Servico = servico!, Profissional = profissional, Dia = dia.Date, Horarios = livres });
     }
 
     // 4) Dados da cliente e confirmação
     [HttpGet("confirmar")]
-    public async Task<IActionResult> Confirmar(int servicoId, string? inicio)
+    public async Task<IActionResult> Confirmar(int servicoId, int? profissionalId, string? inicio)
     {
-        var servico = await ObterServicoAtivoAsync(servicoId);
-        if (servico == null) return RedirectToAction(nameof(Index));
+        var (ok, servico, profissional) = await ResolverAsync(servicoId, profissionalId);
+        if (!ok) return RedirectToAction(nameof(Index));
 
         if (!DateTime.TryParseExact(inicio, FormatoInicio, CultureInfo.InvariantCulture, DateTimeStyles.None, out var ini))
         {
-            return RedirectToAction(nameof(Data), new { servicoId });
+            return RedirectToAction(nameof(Data), new { servicoId, profissionalId = profissional?.Id });
         }
 
-        var livres = await HorariosDoDiaAsync(servico, ini);
+        var livres = await HorariosDoDiaAsync(servico!, profissional, ini);
         if (!livres.Contains(ini))
         {
             TempData["Erro"] = "Esse horário não está mais disponível. Escolha outro.";
-            return RedirectToAction(nameof(Horarios), new { servicoId, data = ini.ToString("yyyy-MM-dd") });
+            return RedirectToAction(nameof(Horarios), new { servicoId, profissionalId = profissional?.Id, data = ini.ToString("yyyy-MM-dd") });
         }
 
-        return View(new AgendarConfirmarViewModel { Servico = servico, Inicio = ini });
+        return View(new AgendarConfirmarViewModel { Servico = servico!, Profissional = profissional, Inicio = ini });
     }
 
     [HttpPost("confirmar")]
@@ -142,12 +172,13 @@ public class AgendarController : Controller
         // Campo-isca preenchido: é um robô. Não damos nenhuma pista.
         if (!string.IsNullOrEmpty(f.Website)) return RedirectToAction(nameof(Index));
 
-        var servico = await ObterServicoAtivoAsync(f.ServicoId);
-        if (servico == null) return RedirectToAction(nameof(Index));
+        var (ok, servicoOk, profissional) = await ResolverAsync(f.ServicoId, f.ProfissionalId);
+        if (!ok) return RedirectToAction(nameof(Index));
+        var servico = servicoOk!;
 
         if (!DateTime.TryParseExact(f.Inicio, FormatoInicio, CultureInfo.InvariantCulture, DateTimeStyles.None, out var inicio))
         {
-            return RedirectToAction(nameof(Data), new { servicoId = servico.Id });
+            return RedirectToAction(nameof(Data), new { servicoId = servico.Id, profissionalId = profissional?.Id });
         }
 
         var nome = (f.Nome ?? "").Trim();
@@ -165,6 +196,7 @@ public class AgendarController : Controller
             return View("Confirmar", new AgendarConfirmarViewModel
             {
                 Servico = servico,
+                Profissional = profissional,
                 Inicio = inicio,
                 Nome = nome,
                 Telefone = f.Telefone,
@@ -176,11 +208,11 @@ public class AgendarController : Controller
         try
         {
             // Confere de novo, já "dentro da trava": o horário pode ter sido tomado nesse meio tempo.
-            var livres = await HorariosDoDiaAsync(servico, inicio);
+            var livres = await HorariosDoDiaAsync(servico, profissional, inicio);
             if (!livres.Contains(inicio))
             {
                 TempData["Erro"] = "Esse horário acabou de ser ocupado. Escolha outro.";
-                return RedirectToAction(nameof(Horarios), new { servicoId = servico.Id, data = inicio.ToString("yyyy-MM-dd") });
+                return RedirectToAction(nameof(Horarios), new { servicoId = servico.Id, profissionalId = profissional?.Id, data = inicio.ToString("yyyy-MM-dd") });
             }
 
             // Limite de horários futuros por telefone (evita uma pessoa lotar a agenda)
@@ -195,6 +227,7 @@ public class AgendarController : Controller
                 return View("Confirmar", new AgendarConfirmarViewModel
                 {
                     Servico = servico,
+                    Profissional = profissional,
                     Inicio = inicio,
                     Nome = nome,
                     Telefone = f.Telefone,
@@ -207,6 +240,7 @@ public class AgendarController : Controller
                 ClienteNome = nome,
                 ClienteTelefone = FormatarTelefone(digitos),
                 ServicoId = servico.Id,
+                ProfissionalId = profissional?.Id,
                 DataHora = inicio,
                 DuracaoMinutos = servico.DuracaoMinutos,
                 Valor = servico.Preco,
@@ -222,7 +256,9 @@ public class AgendarController : Controller
 
             await AvisarAdminAsync(
                 "Novo agendamento online",
-                $"Novo agendamento online\n\nCliente: {agendamento.ClienteNome} ({agendamento.ClienteTelefone})\nServiço: {servico.Nome}\nQuando: {inicio:dd/MM/yyyy} às {inicio:HH'h'mm}\nDuração: {DuracaoHelper.Texto(servico.DuracaoMinutos)}");
+                $"Novo agendamento online\n\nCliente: {agendamento.ClienteNome} ({agendamento.ClienteTelefone})\nServiço: {servico.Nome}" +
+                (profissional != null ? $"\nProfissional: {profissional.Nome}" : "") +
+                $"\nQuando: {inicio:dd/MM/yyyy} às {inicio:HH'h'mm}\nDuração: {DuracaoHelper.Texto(servico.DuracaoMinutos)}");
 
             return RedirectToAction(nameof(Pronto), new { codigo = agendamento.CodigoPublico });
         }
@@ -238,6 +274,7 @@ public class AgendarController : Controller
     {
         var agendamento = await _context.Agendamentos
             .Include(a => a.Servico)
+            .Include(a => a.Profissional)
             .FirstOrDefaultAsync(a => a.CodigoPublico == codigo);
         if (agendamento == null) return NotFound();
 
@@ -317,12 +354,33 @@ public class AgendarController : Controller
         }
     }
 
-    private Task<Servico?> ObterServicoAtivoAsync(int id) =>
-        _context.Servicos.FirstOrDefaultAsync(s => s.Id == id && s.Ativo);
-
-    private async Task<List<DateTime>> HorariosDoDiaAsync(Servico servico, DateTime dia)
+    // Confere a combinação serviço + profissional vinda da URL/formulário.
+    //  - Estúdio com profissionais ativas: a profissional é obrigatória, precisa estar ativa e fazer o serviço.
+    //  - Estúdio sem profissionais: o profissionalId é ignorado (agenda única).
+    private async Task<(bool Ok, Servico? Servico, Profissional? Profissional)> ResolverAsync(int servicoId, int? profissionalId)
     {
-        var dados = await Disponibilidade.CarregarAsync(_context, dia.Date, dia.Date.AddDays(1));
+        var servico = await _context.Servicos.FirstOrDefaultAsync(s => s.Id == servicoId && s.Ativo);
+        if (servico == null) return (false, null, null);
+
+        if (!await _context.Profissionais.AnyAsync(p => p.Ativo)) return (true, servico, null);
+        if (profissionalId == null) return (false, null, null);
+
+        var profissional = await _context.Profissionais
+            .Include(p => p.Servicos)
+            .FirstOrDefaultAsync(p => p.Id == profissionalId && p.Ativo);
+        if (profissional == null) return (false, null, null);
+        if (profissional.Servicos.Any() && profissional.Servicos.All(s => s.Id != servico.Id)) return (false, null, null);
+
+        return (true, servico, profissional);
+    }
+
+    // Serviços ativos que a profissional faz (nenhum marcado no cadastro = todos).
+    private static List<Servico> ServicosDa(Profissional p, List<Servico> ativos) =>
+        p.Servicos.Any() ? ativos.Where(s => p.Servicos.Any(x => x.Id == s.Id)).ToList() : ativos;
+
+    private async Task<List<DateTime>> HorariosDoDiaAsync(Servico servico, Profissional? profissional, DateTime dia)
+    {
+        var dados = await Disponibilidade.CarregarAsync(_context, dia.Date, dia.Date.AddDays(1), profissional?.Id);
         return Disponibilidade.HorariosLivres(dados, dia.Date, servico.DuracaoMinutos, DateTime.Now);
     }
 

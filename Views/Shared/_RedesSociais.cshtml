@@ -1,0 +1,19 @@
+@* Ícones de WhatsApp e Instagram da página pública. Só aparecem os que estiverem configurados (Horários → Regras). *@
+@model (string? Whats, string? Insta, string? Usuario)
+@if (Model.Whats != null || Model.Insta != null)
+{
+    <nav class="social-row" aria-label="Fale com a gente">
+        @if (Model.Whats != null)
+        {
+            <a class="social-btn" href="@Model.Whats" target="_blank" rel="noopener" aria-label="Conversar no WhatsApp" title="WhatsApp">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 20.5 4.8 16A8.5 8.5 0 1 1 8 19.2Z"/><path d="M9 8.6c0 3.3 3 6.3 6.4 6.4l1.1-1.4-1.9-1-1 .8a5 5 0 0 1-2.4-2.4l.8-1-1-1.9Z"/></svg>
+            </a>
+        }
+        @if (Model.Insta != null)
+        {
+            <a class="social-btn" href="@Model.Insta" target="_blank" rel="noopener" aria-label="Instagram @@@Model.Usuario" title="Instagram">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r="1" fill="currentColor" stroke="none"/></svg>
+            </a>
+        }
+    </nav>
+}
