@@ -131,12 +131,12 @@
             </div>
             <div class="field-group">
                 <label asp-for="Config.WhatsApp" class="field-label"></label>
-                <input asp-for="Config.WhatsApp" type="tel" inputmode="tel" class="input-pill" placeholder="(11) 90000-0000" />
+                <input asp-for="Config.WhatsApp" type="text" inputmode="tel" maxlength="200" class="input-pill" placeholder="(11) 90000-0000 ou link wa.me" />
                 <span asp-validation-for="Config.WhatsApp" class="text-danger"></span>
             </div>
             <div class="field-group">
                 <label asp-for="Config.Instagram" class="field-label"></label>
-                <input asp-for="Config.Instagram" class="input-pill" placeholder="@@seuestudio" autocapitalize="off" autocomplete="off" />
+                <input asp-for="Config.Instagram" maxlength="200" class="input-pill" placeholder="Link do perfil ou usuário" autocapitalize="off" autocomplete="off" />
                 <span asp-validation-for="Config.Instagram" class="text-danger"></span>
             </div>
         </div>

@@ -44,8 +44,8 @@ public class ConfiguracaoAgenda
     public string? WhatsApp { get; set; }
 
     // Usuário do Instagram (sem o @). Aparece como ícone na página de agendamento.
+    // O formulário aceita o link do perfil; HorariosController normaliza com RedesSociais antes de gravar.
     [StringLength(40)]
-    [RegularExpression(@"^@?[A-Za-z0-9._]{1,30}$", ErrorMessage = "Informe só o usuário, ex.: @seuestudio")]
     [Display(Name = "Instagram")]
     public string? Instagram { get; set; }
 }
