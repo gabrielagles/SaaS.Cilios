@@ -18,8 +18,9 @@
         </div>
 
         <div class="field-group">
-            <label asp-for="Cor" class="field-label"></label>
-            <input asp-for="Cor" type="color" class="form-control form-control-color" />
+            <span class="field-label" id="rotuloCorServico">Cor</span>
+            <partial name="_CorServico" model="Model?.Cor" />
+            <span asp-validation-for="Cor" class="text-danger"></span>
         </div>
 
         <div class="field-group">

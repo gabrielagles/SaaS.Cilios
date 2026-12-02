@@ -18,7 +18,7 @@ else
     foreach (var s in Model)
     {
         <a class="svc-card" asp-controller="Agendar" asp-action="Data" asp-route-servicoId="@s.Id">
-            <span class="svc-dot" style="background-color:@s.Cor"></span>
+            <span class="svc-dot" style="background-color:@(CorHelper.Seguro(s.Cor))"></span>
             <span class="svc-info">
                 <strong>@s.Nome</strong>
                 <span>@s.DuracaoTexto</span>

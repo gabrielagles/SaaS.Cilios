@@ -1,0 +1,24 @@
+@{
+    ViewData["Title"] = "Esqueci minha senha";
+    Layout = "_AuthLayout";
+    var enviado = ViewBag.Enviado is bool b && b;
+}
+
+<div class="login-box">
+    <h2>NOVA SENHA</h2>
+
+    @if (enviado)
+    {
+        <p class="auth-info">Se esse e-mail estiver cadastrado na conta, enviamos um link para criar uma nova senha. Ele vale por 30 minutos. Confira também a caixa de spam.</p>
+    }
+    else
+    {
+        <p class="auth-info">Informe o e-mail cadastrado na conta. Vamos enviar um link para você criar uma nova senha.</p>
+        <form asp-controller="Account" asp-action="EsqueciSenha" method="post">
+            <input type="email" name="email" class="input-pill" placeholder="Seu e-mail" autocomplete="email" required />
+            <button type="submit" class="btn-pill">Enviar link</button>
+        </form>
+    }
+
+    <p class="auth-link"><a asp-controller="Account" asp-action="Login">Voltar para o login</a></p>
+</div>

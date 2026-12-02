@@ -1,0 +1,15 @@
+@* Escolha da cor do serviço: só cores da paleta rosé (Services/Paleta.cs). Envia o campo "Cor". *@
+@using SaaS.Cilios.Services
+@model string?
+@{
+    var atual = Paleta.CorServico(Model);
+}
+<div class="swatches" role="radiogroup" aria-labelledby="rotuloCorServico">
+    @foreach (var cor in Paleta.Servico)
+    {
+        var marcada = string.Equals(cor.Hex, atual, StringComparison.OrdinalIgnoreCase);
+        <label class="swatch swatch-radio" style="--sw:@cor.Hex" title="@cor.Nome">
+            <input type="radio" name="Cor" value="@cor.Hex" checked="@marcada" aria-label="@cor.Nome" />
+        </label>
+    }
+</div>

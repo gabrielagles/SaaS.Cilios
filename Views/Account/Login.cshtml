@@ -1,5 +1,7 @@
+@inject SaaS.Cilios.Data.AppDbContext Db
 @{
     ViewData["Title"] = "Entrar";
+    var nomeMarca = SaaS.Cilios.Services.Marca.Nome(Db.ConfiguracoesConta.Select(c => c.NomePainel).FirstOrDefault(), Config);
     Layout = "_AuthLayout";
     var erro = ViewBag.Erro as string;
 }
@@ -8,12 +10,15 @@
     <img src="~/img/coroa.png" alt="" />
 </div>
 
-<h1 class="brand-name">RAFAELA LAVIERI BEAUTY</h1>
-<p class="brand-script">Studio</p>
+<h1 class="brand-name">@nomeMarca.ToUpperInvariant()</h1>
+@if (!string.IsNullOrWhiteSpace(Config["App:Subtitulo"]))
+{
+    <p class="brand-script">@Config["App:Subtitulo"]</p>
+}
 <hr class="brand-divider" />
 
 <div class="login-box">
-    <h2>BEAUTY BOSS</h2>
+    <h2>@(Config["App:TituloLogin"] ?? "ACESSO")</h2>
 
     @if (!string.IsNullOrEmpty(erro))
     {
@@ -25,4 +30,6 @@
         <input type="password" name="senha" class="input-pill" placeholder="Senha" autocomplete="current-password" required />
         <button type="submit" class="btn-pill">Entrar</button>
     </form>
+
+    <p class="auth-link"><a asp-controller="Account" asp-action="EsqueciSenha">Esqueci minha senha</a></p>
 </div>

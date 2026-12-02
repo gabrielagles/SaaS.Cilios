@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using SaaS.Cilios.Services;
 using SaaS.Cilios.Data;
 using SaaS.Cilios.Models;
 
@@ -31,6 +32,11 @@ public class ServicoController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create(Servico servico)
     {
+        if (!Paleta.EhDeServico(servico.Cor))
+            ModelState.AddModelError(nameof(Servico.Cor), "Escolha uma das cores da paleta.");
+        else
+            servico.Cor = servico.Cor.ToUpperInvariant();
+
         if (ModelState.IsValid)
         {
             _context.Servicos.Add(servico);
@@ -45,6 +51,8 @@ public class ServicoController : Controller
     {
         var servico = await _context.Servicos.FindAsync(id);
         if (servico == null) return NotFound();
+        // Serviços cadastrados antes da paleta rosé abrem com a cor mais próxima já marcada.
+        servico.Cor = Paleta.CorServico(servico.Cor);
         return View(servico);
     }
 
@@ -53,6 +61,11 @@ public class ServicoController : Controller
     public async Task<IActionResult> Edit(int id, Servico servico)
     {
         if (id != servico.Id) return NotFound();
+
+        if (!Paleta.EhDeServico(servico.Cor))
+            ModelState.AddModelError(nameof(Servico.Cor), "Escolha uma das cores da paleta.");
+        else
+            servico.Cor = servico.Cor.ToUpperInvariant();
 
         if (ModelState.IsValid)
         {

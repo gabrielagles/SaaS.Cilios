@@ -28,7 +28,7 @@
 
 <div class="agenda-date-row">
     <h2>@Model.DiaSelecionado.ToString("dd/MM/yyyy")</h2>
-    <span>@Model.AgendamentosDoDia.Count agendamento@(Model.AgendamentosDoDia.Count != 1 ? "s" : "")</span>
+    <span>@Model.DiaSelecionado.ToString("dddd") · @Model.AgendamentosDoDia.Count agendamento@(Model.AgendamentosDoDia.Count != 1 ? "s" : "")</span>
 </div>
 
 @if (!Model.AgendamentosDoDia.Any())
@@ -37,26 +37,27 @@
 }
 else
 {
+    <div class="tl">
     @foreach (var ag in Model.AgendamentosDoDia)
     {
-        <div class="appt-card" style="border-left-color:@(ag.Servico?.Cor ?? "#CC8AA0")" onclick="this.classList.toggle('open')">
-            <div class="appt-summary">
-                <div>
-                    <div class="appt-hora">@ag.DataHora.ToString("HH'h'mm") – @ag.Fim.ToString("HH'h'mm")</div>
-                    <div class="appt-cliente">@ag.ClienteNome @if (ag.Origem == OrigemAgendamento.Online) { <span class="online-tag">online</span> }</div>
+        <article class="tl-item" style="--svc:@(CorHelper.Seguro(ag.Servico?.Cor))" tabindex="0" role="button" aria-expanded="false"
+                 onclick="this.classList.toggle('open'); this.setAttribute('aria-expanded', this.classList.contains('open'))"
+                 onkeydown="if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); this.click(); }">
+            <div class="tl-row">
+                <div class="tl-time">@ag.DataHora.ToString("HH:mm")<small>até @ag.Fim.ToString("HH:mm")</small></div>
+                <div class="tl-main">
+                    <div class="tl-cliente">@ag.ClienteNome @if (ag.Origem == OrigemAgendamento.Online) { <span class="online-tag">online</span> }</div>
+                    <div class="tl-servico">@ag.Servico?.Nome</div>
                 </div>
-                <div>
-                    <div class="appt-servico">@ag.Servico?.Nome</div>
-                    <div class="appt-valor">R$ @ag.Valor.ToString("N2")</div>
-                </div>
+                <div class="tl-valor">R$ @(ag.Valor.ToString("N2"))@if (ag.Concluido) { <span class="tl-done">Concluído</span> }</div>
             </div>
-            <div class="appt-detail-wrapper">
-                <div class="appt-detail-inner">
-                    <div class="appt-detail">
+            <div class="tl-detail-wrapper">
+                <div class="tl-detail-inner">
+                    <div class="tl-detail">
                         <span>Duração: @DuracaoHelper.Texto(ag.DuracaoMinutos)</span>
                         <span>Telefone: @(string.IsNullOrWhiteSpace(ag.ClienteTelefone) ? "não informado" : ag.ClienteTelefone)</span>
-                        <span>Status: @(ag.Concluido ? "Concluído" : "Pendente")</span>
-                        <div style="display:flex; flex-wrap:wrap; align-items:center; gap:16px; margin-top:4px;">
+                        <span>Situação: @(ag.Concluido ? "Concluído" : "Pendente")</span>
+                        <div class="tl-actions">
                             <a asp-controller="Agendamento" asp-action="Edit" asp-route-id="@ag.Id" onclick="event.stopPropagation()">Editar</a>
                             <form asp-controller="Agendamento" asp-action="Cancelar" asp-route-id="@ag.Id" asp-route-retorno="dia" method="post" onclick="event.stopPropagation()" onsubmit="return confirm('Cancelar este agendamento? O horário ficará livre.');" style="display:inline; margin:0;">
                                 <button type="submit" class="link-btn">Cancelar</button>
@@ -66,8 +67,9 @@ else
                     </div>
                 </div>
             </div>
-        </div>
+        </article>
     }
+    </div>
 }
 
 <a asp-action="Create" asp-controller="Agendamento" class="btn-pill" style="display:block; text-align:center; text-decoration:none; margin: 18px 0;">+ Novo agendamento nesse dia</a>
@@ -75,22 +77,21 @@ else
 @if (Model.CanceladosDoDia.Any())
 {
     <div class="section-label">Cancelados neste dia</div>
+    <div class="tl">
     @foreach (var ag in Model.CanceladosDoDia)
     {
         var aviso = WhatsAppHelper.Link(ag.ClienteTelefone,
             $"Olá, {ag.ClienteNome}! Preciso cancelar o seu horário de {ag.Servico?.Nome} no dia {ag.DataHora:dd/MM} às {ag.DataHora:HH'h'mm}. Podemos remarcar?");
-        <div class="appt-card cancelled" style="border-left-color:#B9A9B0; cursor:default;">
-            <div class="appt-summary">
-                <div>
-                    <div class="appt-hora">@ag.DataHora.ToString("HH'h'mm") – @ag.Fim.ToString("HH'h'mm")</div>
-                    <div class="appt-cliente">@ag.ClienteNome @if (ag.Origem == OrigemAgendamento.Online) { <span class="online-tag">online</span> }</div>
+        <article class="tl-item cancelled">
+            <div class="tl-row">
+                <div class="tl-time">@ag.DataHora.ToString("HH:mm")<small>até @ag.Fim.ToString("HH:mm")</small></div>
+                <div class="tl-main">
+                    <div class="tl-cliente">@ag.ClienteNome @if (ag.Origem == OrigemAgendamento.Online) { <span class="online-tag">online</span> }</div>
+                    <div class="tl-servico">@ag.Servico?.Nome</div>
                 </div>
-                <div>
-                    <div class="appt-servico">@ag.Servico?.Nome</div>
-                    <div class="appt-valor">R$ @ag.Valor.ToString("N2")</div>
-                </div>
+                <div class="tl-valor">R$ @ag.Valor.ToString("N2")</div>
             </div>
-            <div class="cancel-actions">
+            <div class="tl-actions">
                 <form asp-controller="Agendamento" asp-action="Reativar" asp-route-id="@ag.Id" asp-route-retorno="dia" method="post">
                     <button type="submit" class="link-btn">Reativar</button>
                 </form>
@@ -99,8 +100,9 @@ else
                     <a href="@aviso" target="_blank" rel="noopener" class="link-btn">Avisar no WhatsApp</a>
                 }
             </div>
-        </div>
+        </article>
     }
+    </div>
 }
 
 @if (Model.OutrosDias.Any())

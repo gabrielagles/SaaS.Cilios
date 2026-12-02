@@ -5,6 +5,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Localization;
 using Microsoft.AspNetCore.HttpOverrides;
 using SaaS.Cilios.Data;
+using SaaS.Cilios.Services;
 using System.Globalization;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -13,6 +14,9 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllersWithViews();
 
 builder.Services.AddHttpClient();
+
+builder.Services.AddScoped<AutenticacaoService>();
+builder.Services.AddSingleton<EmailService>();
 
 // Limite de tentativas por IP nas ações públicas de agendar/cancelar
 builder.Services.AddRateLimiter(options =>
@@ -91,6 +95,31 @@ app.UseRequestLocalization(new RequestLocalizationOptions
 });
 
 app.UseHttpsRedirection();
+
+// Manifest do PWA gerado a partir da configuração (cada cliente tem o próprio nome).
+app.MapGet("/manifest.json", (IConfiguration cfg, AppDbContext db) =>
+{
+    var nomePainel = db.ConfiguracoesConta.Select(c => c.NomePainel).FirstOrDefault();
+    var nome = Marca.Nome(nomePainel, cfg);
+    var manifest = new
+    {
+        name = nome,
+        short_name = Marca.NomeCurto(nomePainel, cfg),
+        description = "Agenda e controle financeiro",
+        start_url = "/",
+        scope = "/",
+        display = "standalone",
+        background_color = "#FFF8F7",
+        theme_color = "#8E3B5B",
+        icons = new[]
+        {
+            new { src = "/icons/icon-192.png", sizes = "192x192", type = "image/png" },
+            new { src = "/icons/icon-512.png", sizes = "512x512", type = "image/png" }
+        }
+    };
+    return Results.Json(manifest, contentType: "application/manifest+json");
+});
+
 app.UseStaticFiles();
 app.UseRouting();
 

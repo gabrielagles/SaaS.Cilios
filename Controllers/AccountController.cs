@@ -3,9 +3,11 @@ using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
+using Microsoft.EntityFrameworkCore;
+using SaaS.Cilios.Data;
+using SaaS.Cilios.Services;
+using System.Net;
 using System.Security.Claims;
-using System.Security.Cryptography;
-using System.Text;
 
 namespace SaaS.Cilios.Controllers;
 
@@ -13,11 +15,22 @@ public class AccountController : Controller
 {
     private readonly IConfiguration _config;
     private readonly ILogger<AccountController> _logger;
+    private readonly AutenticacaoService _auth;
+    private readonly EmailService _email;
+    private readonly AppDbContext _context;
 
-    public AccountController(IConfiguration config, ILogger<AccountController> logger)
+    public AccountController(
+        IConfiguration config,
+        ILogger<AccountController> logger,
+        AutenticacaoService auth,
+        EmailService email,
+        AppDbContext context)
     {
         _config = config;
         _logger = logger;
+        _auth = auth;
+        _email = email;
+        _context = context;
     }
 
     [AllowAnonymous]
@@ -27,6 +40,7 @@ public class AccountController : Controller
         return View();
     }
 
+    // No máximo 5 tentativas a cada 10 minutos por IP (política "login", definida no Program.cs)
     [AllowAnonymous]
     [HttpPost]
     [ValidateAntiForgeryToken]
@@ -36,8 +50,10 @@ public class AccountController : Controller
         var usuarioValido = _config["AppLogin:Usuario"] ?? "";
         var ip = HttpContext.Connection.RemoteIpAddress?.ToString() ?? "desconhecido";
 
-        var usuarioOk = IgualSeguro(usuario ?? "", usuarioValido);
-        var senhaOk = SenhaConfere(senha ?? "");
+        // As duas conferências sempre acontecem (sem "atalho"), pra o tempo de resposta
+        // não revelar se foi o usuário ou a senha que errou.
+        var usuarioOk = SenhaHasher.IgualSeguro(usuario ?? "", usuarioValido);
+        var senhaOk = await _auth.SenhaConfereAsync(senha ?? "");
 
         if (usuarioOk && senhaOk)
         {
@@ -50,9 +66,10 @@ public class AccountController : Controller
             return RedirectToAction("Index", "Home");
         }
 
+        // Fica registrado no journalctl: dá pra ver se alguém está tentando entrar
         _logger.LogWarning("Falha de login vinda de {Ip}. Usuário informado: {Usuario}", ip, Limpar(usuario));
 
-        await Task.Delay(800); 
+        await Task.Delay(800);   // desacelera quem tenta adivinhar a senha
         ViewBag.Erro = "Login ou senha incorretos.";
         return View();
     }
@@ -63,41 +80,102 @@ public class AccountController : Controller
         return RedirectToAction("Login");
     }
 
-    private bool SenhaConfere(string senha)
-    {
-        var hash = _config["AppLogin:SenhaHash"];
-        if (!string.IsNullOrWhiteSpace(hash))
-        {
-            return VerificarHash(senha, hash);
-        }
+    // ---------- esqueci a senha ----------
 
-        return IgualSeguro(senha, _config["AppLogin:Senha"] ?? "");
+    [AllowAnonymous]
+    [HttpGet]
+    public IActionResult EsqueciSenha()
+    {
+        return View();
     }
 
-    private static bool VerificarHash(string senha, string armazenado)
+    [AllowAnonymous]
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    [EnableRateLimiting("login")]
+    public async Task<IActionResult> EsqueciSenha(string? email)
     {
-        var partes = armazenado.Split('$');
-        if (partes.Length != 4 || partes[0] != "pbkdf2-sha256") return false;
-        if (!int.TryParse(partes[1], out var iteracoes) || iteracoes < 10000) return false;
+        var ip = HttpContext.Connection.RemoteIpAddress?.ToString() ?? "desconhecido";
+        var token = await _auth.CriarTokenRedefinicaoAsync(email ?? "");
 
-        try
+        if (token != null)
         {
-            var salt = Convert.FromBase64String(partes[2]);
-            var esperado = Convert.FromBase64String(partes[3]);
-            var calculado = Rfc2898DeriveBytes.Pbkdf2(senha, salt, iteracoes, HashAlgorithmName.SHA256, esperado.Length);
-            return CryptographicOperations.FixedTimeEquals(calculado, esperado);
+            var conta = await _context.ConfiguracoesConta.AsNoTracking().FirstOrDefaultAsync();
+            var painel = Marca.Nome(conta?.NomePainel, _config);
+
+            // O link usa o endereço configurado (App:UrlBase) e não o que veio na requisição,
+            // pra ninguém conseguir forjar um link apontando para outro site.
+            var baseUrl = (_config["App:UrlBase"] ?? $"{Request.Scheme}://{Request.Host}").TrimEnd('/');
+            var link = baseUrl + Url.Action(nameof(RedefinirSenha), "Account", new { token });
+
+            var texto = "Recebemos um pedido para criar uma nova senha do painel.\n\n" +
+                        "Abra o link abaixo (vale por 30 minutos):\n" + link + "\n\n" +
+                        "Se não foi você, ignore este e-mail. Nada será alterado.";
+            var html = "<p>Recebemos um pedido para criar uma nova senha do painel.</p>" +
+                       "<p><a href=\"" + WebUtility.HtmlEncode(link) + "\">Criar nova senha</a> (o link vale por 30 minutos)</p>" +
+                       "<p>Se não foi você, ignore este e-mail. Nada será alterado.</p>";
+
+            var erro = await _email.EnviarAsync((email ?? "").Trim(), "Nova senha do painel - " + painel, html, texto);
+            if (erro != null)
+            {
+                _logger.LogError("Não foi possível enviar o e-mail de redefinição de senha: {Erro}", erro);
+            }
+            else
+            {
+                _logger.LogInformation("E-mail de redefinição de senha enviado (pedido vindo de {Ip})", ip);
+            }
         }
-        catch (FormatException)
+        else
         {
-            return false;
+            _logger.LogWarning("Pedido de redefinição de senha ignorado (e-mail diferente do cadastrado ou pedido recente), vindo de {Ip}", ip);
         }
+
+        // Resposta sempre igual: não revela se o e-mail existe.
+        ViewBag.Enviado = true;
+        return View();
     }
 
-    private static bool IgualSeguro(string a, string b)
+    [AllowAnonymous]
+    [HttpGet]
+    public async Task<IActionResult> RedefinirSenha(string? token)
     {
-        return CryptographicOperations.FixedTimeEquals(Encoding.UTF8.GetBytes(a), Encoding.UTF8.GetBytes(b));
+        ViewBag.Token = token;
+        ViewBag.TokenInvalido = !await _auth.TokenValidoAsync(token);
+        return View();
     }
 
+    [AllowAnonymous]
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    [EnableRateLimiting("login")]
+    public async Task<IActionResult> RedefinirSenha(string? token, string? novaSenha, string? repetir)
+    {
+        ViewBag.Token = token;
+
+        if (!await _auth.TokenValidoAsync(token))
+        {
+            ViewBag.TokenInvalido = true;
+            return View();
+        }
+        if (string.IsNullOrEmpty(novaSenha) || novaSenha.Length < 10)
+        {
+            ViewBag.Erro = "Use pelo menos 10 caracteres.";
+            return View();
+        }
+        if (novaSenha != repetir)
+        {
+            ViewBag.Erro = "As senhas não conferem.";
+            return View();
+        }
+
+        await _auth.RedefinirComTokenAsync(token, novaSenha);
+        _logger.LogInformation("Senha do painel redefinida pelo link de e-mail");
+
+        TempData["Sucesso"] = "Senha alterada. Entre com a nova senha.";
+        return RedirectToAction(nameof(Login));
+    }
+
+    // Tira quebras de linha e limita o tamanho antes de gravar no log
     private static string Limpar(string? texto)
     {
         return new string((texto ?? "").Where(c => !char.IsControl(c)).Take(40).ToArray());

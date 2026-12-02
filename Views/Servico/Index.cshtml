@@ -24,7 +24,7 @@ else
                 @foreach (var s in Model)
                 {
                     <tr>
-                        <td><span class="d-inline-block rounded-circle" style="width:20px;height:20px;background-color:@s.Cor;"></span></td>
+                        <td><span class="d-inline-block rounded-circle" style="width:20px;height:20px;background-color:@(CorHelper.Seguro(s.Cor));"></span></td>
                         <td>@s.Nome</td>
                         <td>R$ @s.Preco.ToString("N2")</td>
                         <td>@s.DuracaoTexto</td>

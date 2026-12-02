@@ -156,6 +156,14 @@ namespace SaaS.Cilios.Migrations
 
                     MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<string>("CorPrincipal")
+                        .HasMaxLength(7)
+                        .HasColumnType("varchar(7)");
+
+                    b.Property<string>("EmailContato")
+                        .HasMaxLength(150)
+                        .HasColumnType("varchar(150)");
+
                     b.Property<string>("FotoCaminho")
                         .HasColumnType("longtext");
 
@@ -171,6 +179,17 @@ namespace SaaS.Cilios.Migrations
                         .IsRequired()
                         .HasMaxLength(60)
                         .HasColumnType("varchar(60)");
+
+                    b.Property<DateTime?>("ResetTokenExpiraEm")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("ResetTokenHash")
+                        .HasMaxLength(100)
+                        .HasColumnType("varchar(100)");
+
+                    b.Property<string>("SenhaHash")
+                        .HasMaxLength(200)
+                        .HasColumnType("varchar(200)");
 
                     b.HasKey("Id");
 

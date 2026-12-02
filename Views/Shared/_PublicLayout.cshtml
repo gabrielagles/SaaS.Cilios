@@ -2,7 +2,7 @@
 @{
     var conta = Db.ConfiguracoesConta.FirstOrDefault();
     var nome = conta?.NomeExibicao ?? "Rafa";
-    var painel = conta?.NomePainel ?? "Agenda";
+    var painel = SaaS.Cilios.Services.Marca.Nome(conta?.NomePainel, Config);
     var inicial = string.IsNullOrEmpty(nome) ? "R" : nome.Substring(0, 1).ToUpper();
 }
 <!DOCTYPE html>
@@ -15,12 +15,12 @@
     {
         <meta name="robots" content="noindex, nofollow" />
     }
-    <meta name="theme-color" content="#8A4E63" />
+    <meta name="theme-color" content="#8E3B5B" />
     <link rel="icon" href="~/icons/icon-192.png" />
-
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Alex+Brush&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="~/css/beauty-theme.css" />
+    <link rel="preload" href="~/fonts/bricolage-grotesque-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="~/fonts/figtree-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <partial name="_Tema" model="@(conta?.CorPrincipal ?? string.Empty)" />
+    <link rel="stylesheet" href="~/css/beauty-theme.css" asp-append-version="true" />
 </head>
 <body>
     <div class="beauty-shell">
