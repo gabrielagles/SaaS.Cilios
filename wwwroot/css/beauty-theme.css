@@ -235,12 +235,13 @@ h1, h2, h3, h4, .fs-4 {
 }
 
 .cal-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; padding: 0 6px 16px; }
+.cal-head > div:first-child { min-width: 0; }
 .cal-ym { margin: 0; font-size: 0.82rem; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
 .cal-month {
     margin: 2px 0 0;
     font-family: var(--font-display);
     font-weight: 800;
-    font-size: clamp(2.1rem, 10vw, 2.8rem);
+    font-size: clamp(1.45rem, 7.6vw, 2.8rem);
     line-height: 1;
     letter-spacing: -0.035em;
     color: var(--deep);
@@ -577,7 +578,7 @@ a.day.free:hover { background: var(--brand); color: var(--on-brand); }
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M3 6h18M3 12h18M3 18h18'/%3E%3C/svg%3E");
 }
 
-@media (max-width: 767.98px) {
+@media (max-width: 991.98px) {
     .navbar-collapse {
         margin-top: 12px;
         padding: 8px 4px 4px;
@@ -1093,8 +1094,13 @@ button.btn-pill-ghost { background: none; cursor: pointer; font-family: var(--fo
 /* Balanço no celular: filtro e tabelas cabem na largura da tela (tabela larga rola dentro do card) */
 .table-card { overflow-x: auto; -webkit-overflow-scrolling: touch; }
 @media (max-width: 420px) {
-    .balance-filter { column-gap: 8px; grid-template-columns: minmax(0, 1fr) auto auto; }
-    .balance-filter .select-pill { width: 100%; min-width: 0; }
+    /* Mês e Ano lado a lado; Filtrar na linha de baixo, largura toda */
+    .balance-filter { display: flex; flex-wrap: wrap; gap: 10px; }
+    .balance-filter .field-group { display: flex; flex-direction: column; gap: 6px; margin: 0; flex: 1 1 0; min-width: 0; }
+    .balance-filter .field-group:nth-child(2) { flex: 0 0 100px; }
+    .balance-filter .field-group:last-child { flex-basis: 100%; }
+    .balance-filter .field-group:last-child .field-label { display: none; }
+    .balance-filter .input-pill, .balance-filter .btn-pill { width: 100% !important; min-width: 0; }
 }
 
 /* =====================================================================
@@ -1205,3 +1211,18 @@ a.public-brand .public-title { font-family: var(--font-display); font-weight: 70
 
 /* caixinhas nativas sempre na cor da marca (nunca o azul padrão do navegador) */
 input[type="checkbox"], input[type="radio"] { accent-color: var(--brand); }
+
+/* Barra do painel: nome longo encolhe com reticências e o botão do menu fica na mesma linha */
+.navbar > .container { flex-wrap: wrap; }
+.navbar-brand { min-width: 0; flex: 0 1 auto; margin-right: 12px; }
+.navbar-brand-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+@media (max-width: 991.98px) {
+    .navbar-brand { flex: 1 1 0; }
+}
+@media (max-width: 420px) {
+    .navbar-brand { font-size: 1.05rem; }
+}
+@media (max-width: 360px) {
+    .cal-arrows .nav-arrow { width: 34px; height: 34px; }
+    .cal-head { gap: 8px; }
+}
