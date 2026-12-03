@@ -150,6 +150,25 @@
             </div>
         </div>
 
+        <div class="section-label">Sinal</div>
+        <div class="compacta-box">
+            <label class="toggle-row" style="margin-bottom:10px;">
+                <input asp-for="Config.SinalWhatsApp" class="toggle-input" id="sinalWhats" />
+                <span class="toggle-track"><span class="toggle-thumb"></span></span>
+                Pedir sinal pelo WhatsApp
+            </label>
+            <p class="field-note" style="margin-top:0;">
+                O sistema não recebe pagamentos. Ligado, a cliente vê o aviso abaixo antes de confirmar e, ao confirmar,
+                o WhatsApp do estúdio abre com a mensagem pronta pedindo o Pix do sinal. Você combina o valor por lá.
+            </p>
+            <div class="field-group" style="margin:12px 0 0;">
+                <label asp-for="Config.SinalAviso" class="field-label"></label>
+                <textarea asp-for="Config.SinalAviso" rows="3" maxlength="300" class="input-pill input-area" placeholder="@ConfiguracaoAgenda.SinalAvisoPadrao"></textarea>
+                <span asp-validation-for="Config.SinalAviso" class="text-danger"></span>
+                <p class="field-note">Deixe em branco para usar o texto padrão. Ex.: "Pedimos um sinal de 50% para garantir sua vaga."</p>
+            </div>
+        </div>
+
         <div class="form-actions" style="margin-top:20px;">
             <button type="submit" class="btn-pill">Salvar regras</button>
         </div>

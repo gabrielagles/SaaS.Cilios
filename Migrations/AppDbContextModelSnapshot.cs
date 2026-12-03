@@ -174,6 +174,13 @@ namespace SaaS.Cilios.Migrations
                     b.Property<int>("PresetRapidoMin")
                         .HasColumnType("int");
 
+                    b.Property<string>("SinalAviso")
+                        .HasMaxLength(300)
+                        .HasColumnType("varchar(300)");
+
+                    b.Property<bool>("SinalWhatsApp")
+                        .HasColumnType("tinyint(1)");
+
                     b.Property<string>("WhatsApp")
                         .HasMaxLength(20)
                         .HasColumnType("varchar(20)");

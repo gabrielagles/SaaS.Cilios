@@ -49,6 +49,20 @@ public class ConfiguracaoAgenda
     [Display(Name = "Tempo máximo parado entre clientes")]
     public int AgendaCompactaMaxMin { get; set; } = 120;
 
+    // Sinal pelo WhatsApp: o sistema não lida com pagamento. Ligado, a cliente vê um aviso antes de confirmar
+    // e, ao confirmar, é levada ao WhatsApp do estúdio pedindo o Pix do sinal.
+    [Display(Name = "Pedir sinal pelo WhatsApp")]
+    public bool SinalWhatsApp { get; set; }
+
+    [StringLength(300, ErrorMessage = "Use no máximo 300 caracteres")]
+    [Display(Name = "Aviso para a cliente")]
+    public string? SinalAviso { get; set; }
+
+    public const string SinalAvisoPadrao =
+        "Para garantir sua vaga, pedimos um sinal. Depois de confirmar, você será levada ao WhatsApp para combinar o pagamento.";
+
+    public string SinalAvisoTexto => string.IsNullOrWhiteSpace(SinalAviso) ? SinalAvisoPadrao : SinalAviso.Trim();
+
     [StringLength(20)]
     [Display(Name = "WhatsApp para contato")]
     public string? WhatsApp { get; set; }
