@@ -70,4 +70,6 @@ else
         }
     </div>
 </div>
-<p class="field-note">Os dias em destaque têm horários livres.</p>
+<p class="field-note public-note">Os dias em destaque têm horários livres.</p>
+
+<partial name="_OutroHorario" model="@((Model.Servico, Model.Profissional, (DateTime?)null))" />
