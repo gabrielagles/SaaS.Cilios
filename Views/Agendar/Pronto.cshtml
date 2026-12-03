@@ -9,6 +9,14 @@
     var comQuem = Model.Profissional != null ? $" com {Model.Profissional.Nome}" : "";
     var mensagem = $"Olá! Acabei de agendar {Model.Servico?.Nome}{comQuem} para {Model.DataHora:dd/MM} às {Model.DataHora:HH'h'mm}. Meu nome é {Model.ClienteNome}.";
     var whatsapp = WhatsAppHelper.Link(cfg?.WhatsApp, mensagem);
+
+    // Sinal pelo WhatsApp (opcional, em Horários → Regras)
+    var linkSinal = cfg is { SinalWhatsApp: true } && Model.Status != StatusAgendamento.Cancelado
+        ? WhatsAppHelper.Link(cfg.WhatsApp,
+            $"Olá! Acabei de agendar {Model.Servico?.Nome}{comQuem} para {Model.DataHora:dd/MM} às {Model.DataHora:HH:mm}. " +
+            $"Meu nome é {Model.ClienteNome}. Gostaria de garantir minha vaga, poderia me passar o Pix do sinal?")
+        : null;
+    var abrirSozinho = linkSinal != null && ViewBag.AcabouDeAgendar is true;
 }
 
 <div class="done-card">
@@ -25,8 +33,21 @@
     <p class="done-who">em nome de @Model.ClienteNome</p>
 </div>
 
+@if (linkSinal != null)
+{
+    <div class="sinal-card">
+        <strong>Falta só garantir sua vaga</strong>
+        <span>@cfg!.SinalAvisoTexto</span>
+        <a href="@linkSinal" class="btn-pill" id="btnSinal" style="text-align:center; text-decoration:none;">Garantir minha vaga no WhatsApp</a>
+        @if (abrirSozinho)
+        {
+            <small id="sinalContagem">Abrindo o WhatsApp… <a href="#" id="sinalFicar">ficar nesta página</a></small>
+        }
+    </div>
+}
+
 <div class="form-actions" style="margin-top:18px;">
-    @if (whatsapp != null)
+    @if (whatsapp != null && linkSinal == null)
     {
         <a href="@whatsapp" target="_blank" rel="noopener" class="btn-pill" style="text-align:center; text-decoration:none;">Avisar no WhatsApp</a>
     }
@@ -37,3 +58,19 @@
     <strong>Precisa cancelar?</strong> Guarde este link. Você pode cancelar sozinha até @horas hora@(horas == 1 ? "" : "s") antes do horário:
     <a href="@linkCancelar">@linkCancelar</a>
 </div>
+
+@if (abrirSozinho)
+{
+    <script>
+        (function () {
+            var cancelado = false;
+            var ficar = document.getElementById('sinalFicar');
+            ficar.addEventListener('click', function (e) {
+                e.preventDefault(); cancelado = true;
+                document.getElementById('sinalContagem').textContent = 'Quando quiser, toque no botão acima.';
+            });
+            // Abre na mesma aba: no celular vai direto para o app do WhatsApp; voltar traz a cliente para esta página.
+            setTimeout(function () { if (!cancelado) window.location.href = document.getElementById('btnSinal').href; }, 1800);
+        })();
+    </script>
+}

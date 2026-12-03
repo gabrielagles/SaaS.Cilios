@@ -260,7 +260,7 @@ public class AgendarController : Controller
                 (profissional != null ? $"\nProfissional: {profissional.Nome}" : "") +
                 $"\nQuando: {inicio:dd/MM/yyyy} às {inicio:HH'h'mm}\nDuração: {DuracaoHelper.Texto(servico.DuracaoMinutos)}");
 
-            return RedirectToAction(nameof(Pronto), new { codigo = agendamento.CodigoPublico });
+            return RedirectToAction(nameof(Pronto), new { codigo = agendamento.CodigoPublico, novo = 1 });
         }
         finally
         {
@@ -270,8 +270,10 @@ public class AgendarController : Controller
 
     // 5) Tudo certo
     [HttpGet("pronto/{codigo}")]
-    public async Task<IActionResult> Pronto(string codigo)
+    public async Task<IActionResult> Pronto(string codigo, int? novo)
     {
+        // novo=1 só logo depois de confirmar: é quando o WhatsApp do sinal abre sozinho (não ao reabrir a página)
+        ViewBag.AcabouDeAgendar = novo == 1;
         var agendamento = await _context.Agendamentos
             .Include(a => a.Servico)
             .Include(a => a.Profissional)
