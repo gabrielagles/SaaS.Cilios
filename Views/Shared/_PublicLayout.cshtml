@@ -93,13 +93,12 @@
         </footer>
     </div>
     <script>
-        // "ver mais" nas descrições de serviço: só aparece quando o texto passa de 2 linhas
+        // "Ver descrição" nos serviços: abre e fecha o texto
         document.querySelectorAll('.svc-card-wrap.has-desc').forEach(function (w) {
-            var d = w.querySelector('.svc-desc'), b = w.querySelector('.svc-more');
-            if (d.scrollHeight > d.clientHeight + 2) b.hidden = false;
+            var b = w.querySelector('.svc-more');
             b.addEventListener('click', function () {
                 var aberto = w.classList.toggle('open');
-                b.textContent = aberto ? 'ver menos' : 'ver mais';
+                b.querySelector('span').textContent = aberto ? 'Ocultar descrição' : 'Ver descrição';
                 b.setAttribute('aria-expanded', aberto);
             });
         });
