@@ -11,4 +11,8 @@ public class HorarioFuncionamento
 
     public TimeSpan Inicio { get; set; }
     public TimeSpan Fim { get; set; }
+
+    // Nulo = horário do estúdio. Preenchido = horário próprio daquela profissional
+    // (só vale quando Profissional.HorarioProprio está ligado).
+    public int? ProfissionalId { get; set; }
 }

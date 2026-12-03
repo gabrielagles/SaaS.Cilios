@@ -1,0 +1,63 @@
+@model HorariosProfissionalViewModel
+@{
+    ViewData["Title"] = "Horários de " + Model.Profissional.Nome;
+    var erroSemana = ViewBag.ErroSemana as string;
+}
+
+<a class="voltar-link" asp-action="Index">&lsaquo; Profissionais</a>
+
+<div class="form-card form-card-wide" style="margin-top:14px;">
+    <div class="pro-head">
+        <partial name="_FotoProfissional" model="Model.Profissional" />
+        <div>
+            <h1 style="margin:0;">Horários de @Model.Profissional.Nome</h1>
+            <p class="field-note" style="margin:2px 0 0;">Os dias e horários em que ela aparece com vagas no agendamento online.</p>
+        </div>
+    </div>
+
+    @if (!string.IsNullOrEmpty(erroSemana))
+    {
+        <div class="conflict-box">@erroSemana</div>
+    }
+
+    <form asp-action="Horarios" asp-route-id="@Model.Profissional.Id" method="post">
+        <div class="mode-choice" role="radiogroup" aria-label="Qual horário ela usa">
+            <label class="mode-option">
+                <input type="radio" name="horarioProprio" value="false" checked="@(!Model.HorarioProprio)" />
+                <span>
+                    <strong>Horário do estúdio</strong>
+                    <small>@Model.ResumoEstudio</small>
+                </span>
+            </label>
+            <label class="mode-option">
+                <input type="radio" name="horarioProprio" value="true" checked="@Model.HorarioProprio" />
+                <span>
+                    <strong>Horário próprio</strong>
+                    <small>Dias e horários só dela</small>
+                </span>
+            </label>
+        </div>
+
+        <div id="gradePropria" class="@(Model.HorarioProprio ? "" : "is-hidden")">
+            <partial name="_SemanaForm" model="Model.Dias" />
+            <p class="field-note">O segundo período é opcional: use para a pausa de almoço. Folgas e férias dela ficam em <a asp-controller="Horarios" asp-action="Index">Horários → Bloqueios</a>.</p>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn-pill">Salvar</button>
+            <a asp-action="Index" class="btn-pill-ghost">Cancelar</a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <script>
+        document.querySelectorAll('.week-toggle').forEach(function (cb) {
+            cb.addEventListener('change', function () { cb.closest('.week-row').classList.toggle('off', !cb.checked); });
+        });
+        var grade = document.getElementById('gradePropria');
+        document.querySelectorAll('input[name=horarioProprio]').forEach(function (r) {
+            r.addEventListener('change', function () { grade.classList.toggle('is-hidden', r.value !== 'true' || !r.checked); });
+        });
+    </script>
+}

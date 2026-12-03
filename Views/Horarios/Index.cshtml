@@ -25,6 +25,10 @@
 <div class="page-intro">
     <h1>Horários</h1>
     <p>Defina quando você atende e as regras da agenda. É a base do agendamento online das clientes.</p>
+    @if (Model.Profissionais.Any())
+    {
+        <p class="field-note">Profissionais com horário próprio são configuradas em <a asp-controller="Profissional" asp-action="Index">Profissionais</a>.</p>
+    }
     <hr />
 </div>
 
@@ -41,29 +45,7 @@
     }
 
     <form asp-action="SalvarSemana" method="post">
-        <div class="week-list">
-            @for (int i = 0; i < Model.Dias.Count; i++)
-            {
-                var d = Model.Dias[i];
-                <div class="week-row @(d.Ativo ? "" : "off")">
-                    <input type="hidden" name="Dias[@i].DiaSemana" value="@d.DiaSemana" />
-                    <label class="toggle-row week-day">
-                        <input type="checkbox" name="Dias[@i].Ativo" value="true" class="toggle-input week-toggle" checked="@d.Ativo" />
-                        <span class="toggle-track"><span class="toggle-thumb"></span></span>
-                        @nomesDia[d.DiaSemana]
-                    </label>
-                    <div class="week-periods">
-                        <input type="time" name="Dias[@i].Inicio1" value="@d.Inicio1" class="input-pill time-pill" />
-                        <span>às</span>
-                        <input type="time" name="Dias[@i].Fim1" value="@d.Fim1" class="input-pill time-pill" />
-                        <span class="week-sep">e</span>
-                        <input type="time" name="Dias[@i].Inicio2" value="@d.Inicio2" class="input-pill time-pill" />
-                        <span>às</span>
-                        <input type="time" name="Dias[@i].Fim2" value="@d.Fim2" class="input-pill time-pill" />
-                    </div>
-                </div>
-            }
-        </div>
+        <partial name="_SemanaForm" model="Model.Dias" />
         <p class="field-note">O segundo período é opcional: use para a pausa de almoço (ex.: 09:00 às 12:00 e 14:00 às 18:00).</p>
 
         <div class="form-actions">
@@ -172,6 +154,19 @@
                 <input type="time" name="horaFim" class="input-pill" />
             </div>
         </div>
+        @if (Model.Profissionais.Any())
+        {
+            <div class="field-group">
+                <label class="field-label" for="bloqueioPara">Para quem</label>
+                <select id="bloqueioPara" name="profissionalId" class="input-pill select-pill">
+                    <option value="">Estúdio inteiro</option>
+                    @foreach (var p in Model.Profissionais)
+                    {
+                        <option value="@p.Id">Só @p.Nome</option>
+                    }
+                </select>
+            </div>
+        }
         <div class="field-group">
             <label class="field-label">Motivo (opcional)</label>
             <input type="text" name="motivo" maxlength="120" class="input-pill" placeholder="Ex.: feriado, consulta, curso" />
@@ -190,6 +185,10 @@
             <div class="block-item">
                 <div>
                     <strong>@Descrever(b)</strong>
+                    @if (Model.Profissionais.Any())
+                    {
+                        <span class="block-who">@(b.Profissional != null ? "Só " + b.Profissional.Nome : "Estúdio inteiro")</span>
+                    }
                     @if (!string.IsNullOrWhiteSpace(b.Motivo))
                     {
                         <span>@b.Motivo</span>

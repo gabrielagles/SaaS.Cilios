@@ -6,6 +6,8 @@ public class CalendarioViewModel
     public int Ano { get; set; }
     public List<DiaCalendario> Dias { get; set; } = new();
     public List<AgendaDoDia> AgendaPorDia { get; set; } = new();
+    public List<Profissional> Profissionais { get; set; } = new();
+    public int? ProfissionalId { get; set; }   // filtro: nulo = todas
 }
 
 public class DiaCalendario
@@ -28,4 +30,6 @@ public class AgendaDiaViewModel
     public List<Agendamento> AgendamentosDoDia { get; set; } = new();
     public List<Agendamento> CanceladosDoDia { get; set; } = new();
     public List<AgendaDoDia> OutrosDias { get; set; } = new();
+    public List<Profissional> Profissionais { get; set; } = new();
+    public int? ProfissionalId { get; set; }   // filtro: nulo = todas
 }

@@ -1,5 +1,8 @@
 @model List<Profissional>
-@{ ViewData["Title"] = "Profissionais"; }
+@{
+    ViewData["Title"] = "Profissionais";
+    var resumo = ViewBag.ResumoHorario as Dictionary<int, string> ?? new();
+}
 
 <div class="list-header">
     <h1>Profissionais</h1>
@@ -19,6 +22,7 @@ else
     <div class="pro-list">
         @foreach (var p in Model)
         {
+            <div class="pro-item">
             <a class="pro-row @(p.Ativo ? "" : "is-off")" asp-action="Edit" asp-route-id="@p.Id">
                 <partial name="_FotoProfissional" model="p" />
                 <span class="pro-row-info">
@@ -28,6 +32,12 @@ else
                 </span>
                 <span class="pro-row-status">@(p.Ativo ? "No site" : "Oculta")</span>
             </a>
+            <a class="pro-hours" asp-action="Horarios" asp-route-id="@p.Id">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+                <span>@(resumo.TryGetValue(p.Id, out var r) ? r : "Horário do estúdio")</span>
+                <em>Alterar &rsaquo;</em>
+            </a>
+            </div>
         }
     </div>
 }

@@ -26,6 +26,11 @@ public class Profissional
     [Display(Name = "Aparece no agendamento online")]
     public bool Ativo { get; set; } = true;
 
+    // Desligado = atende no horário do estúdio. Ligado = usa os horários próprios dela
+    // (HorariosFuncionamento com ProfissionalId = Id).
+    [Display(Name = "Horário próprio")]
+    public bool HorarioProprio { get; set; }
+
     // Ordem dos cards na página pública (menor primeiro).
     [Range(0, 999, ErrorMessage = "Entre 0 e 999")]
     [Display(Name = "Ordem")]

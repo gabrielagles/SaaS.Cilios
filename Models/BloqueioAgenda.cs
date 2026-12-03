@@ -14,4 +14,8 @@ public class BloqueioAgenda
 
     [StringLength(120)]
     public string? Motivo { get; set; }
+
+    // Nulo = bloqueia o estúdio inteiro. Preenchido = só a agenda daquela profissional (folga, férias).
+    public int? ProfissionalId { get; set; }
+    public Profissional? Profissional { get; set; }
 }

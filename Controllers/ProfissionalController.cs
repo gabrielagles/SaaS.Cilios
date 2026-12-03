@@ -26,6 +26,9 @@ public class ProfissionalController : Controller
             .Include(p => p.Servicos)
             .OrderBy(p => p.Ordem).ThenBy(p => p.Nome)
             .ToListAsync();
+        var horarios = await _context.HorariosFuncionamento.Where(h => h.ProfissionalId != null).ToListAsync();
+        ViewBag.ResumoHorario = lista.ToDictionary(p => p.Id,
+            p => p.HorarioProprio ? SemanaHorarios.Resumo(horarios.Where(h => h.ProfissionalId == p.Id).ToList()) : "Horário do estúdio");
         return View(lista);
     }
 
@@ -122,6 +125,53 @@ public class ProfissionalController : Controller
         return RedirectToAction(nameof(Index));
     }
 
+    // GET: /Profissional/Horarios/5 — horário do estúdio ou horário próprio
+    public async Task<IActionResult> Horarios(int id)
+    {
+        var p = await _context.Profissionais.FindAsync(id);
+        if (p == null) return NotFound();
+        return View(await MontarHorariosAsync(p, p.HorarioProprio));
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Horarios(int id, bool horarioProprio, SemanaForm semana)
+    {
+        var p = await _context.Profissionais.FindAsync(id);
+        if (p == null) return NotFound();
+
+        var proprios = _context.HorariosFuncionamento.Where(h => h.ProfissionalId == id);
+
+        if (!horarioProprio)
+        {
+            // Volta para o horário do estúdio: os horários próprios deixam de existir.
+            _context.HorariosFuncionamento.RemoveRange(proprios);
+            p.HorarioProprio = false;
+            await _context.SaveChangesAsync();
+            TempData["Sucesso"] = $"{p.Nome} atende no horário do estúdio.";
+            return RedirectToAction(nameof(Index));
+        }
+
+        var (novos, erro) = SemanaHorarios.Ler(semana, p.Id);
+        if (erro != null)
+        {
+            ViewBag.ErroSemana = erro;
+            var vm = await MontarHorariosAsync(p, true);
+            vm.Dias = semana.Dias;
+            return View(vm);
+        }
+
+        _context.HorariosFuncionamento.RemoveRange(proprios);
+        _context.HorariosFuncionamento.AddRange(novos);
+        p.HorarioProprio = true;
+        await _context.SaveChangesAsync();
+
+        TempData["Sucesso"] = novos.Any()
+            ? $"Horários de {p.Nome} salvos."
+            : $"Salvo. {p.Nome} está sem nenhum dia de atendimento e não aparece com horários livres.";
+        return RedirectToAction(nameof(Index));
+    }
+
     public async Task<IActionResult> Delete(int id)
     {
         var p = await _context.Profissionais.FindAsync(id);
@@ -175,5 +225,19 @@ public class ProfissionalController : Controller
         ViewBag.Marcados = new HashSet<int>(marcados ?? Array.Empty<int>());
     }
 
-    private static string? Limpar(string? s) => string.IsNullOrWhiteSpace(s) ? null : s.Trim();
+    private async Task<HorariosProfissionalViewModel> MontarHorariosAsync(Profissional p, bool proprio)
+    {
+        var doEstudio = await _context.HorariosFuncionamento.Where(h => h.ProfissionalId == null).ToListAsync();
+        var dela = await _context.HorariosFuncionamento.Where(h => h.ProfissionalId == p.Id).ToListAsync();
+        return new HorariosProfissionalViewModel
+        {
+            Profissional = p,
+            HorarioProprio = proprio,
+            // Sem horário próprio salvo, a grade já vem preenchida com o horário do estúdio, para só ajustar.
+            Dias = SemanaHorarios.ParaFormulario(dela, sugestao: doEstudio),
+            ResumoEstudio = SemanaHorarios.Resumo(doEstudio)
+        };
+    }
+
+        private static string? Limpar(string? s) => string.IsNullOrWhiteSpace(s) ? null : s.Trim();
 }
