@@ -29,13 +29,24 @@ public static class Paleta
     // Cores para identificar serviços no calendário, na agenda do dia e na página pública.
     public static readonly IReadOnlyList<(string Nome, string Hex)> Servico = new[]
     {
+        // rosas
         ("Rosé", "#B35673"),
+        ("Rosa antigo", "#A0656C"),
         ("Dusty rose", "#D98BA2"),
         ("Blush", "#EDB9C6"),
+        ("Rosa nude", "#DFAEAA"),
+        // roxos e vinhos
+        ("Orquídea", "#C77DA3"),
         ("Malva", "#9A6B85"),
         ("Vinho", "#8C3F55"),
         ("Ameixa", "#7A4A60"),
+        // quentes
+        ("Coral", "#DE8277"),
+        ("Pêssego", "#ECAE93"),
+        ("Rosé gold", "#C98B7E"),
         ("Terracota rosado", "#B0705E"),
+        ("Cacau", "#7E5448"),
+        // neutros
         ("Champanhe", "#C9A592"),
         ("Areia", "#D8C3A5"),
         ("Sálvia", "#8FA594"),
