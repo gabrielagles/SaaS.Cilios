@@ -92,6 +92,17 @@
             <p>Seus dados são usados apenas para o seu agendamento.</p>
         </footer>
     </div>
+    <script>
+        // "Ver descrição" nos serviços: abre e fecha o texto
+        document.querySelectorAll('.svc-card-wrap.has-desc').forEach(function (w) {
+            var b = w.querySelector('.svc-more');
+            b.addEventListener('click', function () {
+                var aberto = w.classList.toggle('open');
+                b.querySelector('span').textContent = aberto ? 'Ocultar descrição' : 'Ver descrição';
+                b.setAttribute('aria-expanded', aberto);
+            });
+        });
+    </script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

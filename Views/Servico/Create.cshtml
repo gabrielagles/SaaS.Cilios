@@ -18,6 +18,14 @@
         </div>
 
         <div class="field-group">
+            <label asp-for="Descricao" class="field-label"></label>
+            <textarea asp-for="Descricao" rows="4" maxlength="250" class="input-pill input-area" data-contador="descContador"
+                      placeholder="Ex.: Fios aplicados um a um para um efeito natural, com mais volume e curvatura. Dura de 20 a 30 dias."></textarea>
+            <div class="field-note desc-note"><span>Opcional. Aparece para a cliente na escolha do procedimento.</span><span id="descContador"></span></div>
+            <span asp-validation-for="Descricao" class="text-danger"></span>
+        </div>
+
+        <div class="field-group">
             <span class="field-label" id="rotuloCorServico">Cor</span>
             <partial name="_CorServico" model="Model?.Cor" />
             <span asp-validation-for="Cor" class="text-danger"></span>
@@ -95,5 +103,10 @@
         });
         duracao.addEventListener('input', marcarChip);
         marcarChip();
+            document.querySelectorAll('[data-contador]').forEach(function (t) {
+            var c = document.getElementById(t.dataset.contador);
+            function upd() { c.textContent = t.value.length + '/250'; }
+            t.addEventListener('input', upd); upd();
+        });
     </script>
 }

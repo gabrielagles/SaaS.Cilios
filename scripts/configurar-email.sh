@@ -1,10 +1,15 @@
 #!/bin/bash
-# Uso: configurar-email.sh teste|prod
+# Uso: configurar-email.sh teste|prod|<nome do estúdio>
 set -e
-case "$1" in
+case "${1:-}" in
   teste) DIR=/var/www/cilios-teste; SVC=cilios-teste ;;
   prod)  DIR=/var/www/cilios; SVC=cilios ;;
-  *) echo "Uso: $0 teste|prod"; exit 1 ;;
+  *)
+    if [[ "${1:-}" =~ ^[a-z][a-z0-9-]{1,19}$ ]] && [ -f "/etc/systemd/system/cilios-$1.service" ]; then
+      DIR="/var/www/cilios-$1"; SVC="cilios-$1"
+    else
+      echo "Uso: $0 teste|prod|<nome do estúdio>"; exit 1
+    fi ;;
 esac
 F="$DIR/appsettings.Production.json"
 [ -f "$F" ] || { echo "Não achei $F"; exit 1; }
