@@ -33,3 +33,5 @@ else
         <p>Não há mais horários livres nesse dia.</p>
     </div>
 }
+
+<partial name="_OutroHorario" model="@((Model.Servico, Model.Profissional, (DateTime?)Model.Dia))" />

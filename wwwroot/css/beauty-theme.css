@@ -1226,3 +1226,22 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--brand); }
     .cal-arrows .nav-arrow { width: 34px; height: 34px; }
     .cal-head { gap: 8px; }
 }
+
+/* Página pública: aviso centralizado abaixo do calendário */
+.public-note { text-align: center; margin: 0 0 4px; }
+
+/* "Não encontrou o horário que queria?" */
+.outro-horario {
+    display: flex; flex-direction: column; align-items: center; text-align: center; gap: 14px;
+    margin: 22px 0 6px; padding: 20px 18px;
+    background: var(--blush-soft); border: 1px dashed var(--dusty); border-radius: var(--r-lg);
+}
+.outro-horario-texto strong { display: block; font-family: var(--font-display); font-size: 1rem; color: var(--deep); }
+.outro-horario-texto span { display: block; font-size: 0.85rem; color: var(--ink-soft); margin-top: 4px; line-height: 1.45; }
+.outro-horario-btn {
+    display: inline-flex; align-items: center; gap: 8px; padding: 11px 20px; border-radius: 999px;
+    background: var(--paper); border: 1px solid var(--line-strong); color: var(--deep);
+    font-weight: 600; font-size: 0.9rem; text-decoration: none; transition: background 0.15s ease;
+}
+.outro-horario-btn:hover { background: var(--blush); color: var(--deep); }
+.outro-horario-btn svg { width: 18px; height: 18px; }
