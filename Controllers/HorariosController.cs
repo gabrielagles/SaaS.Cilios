@@ -87,6 +87,8 @@ public class HorariosController : Controller
         existente.DiasAFrente = config.DiasAFrente;
         existente.PassoMin = config.PassoMin;
         existente.CancelamentoHoras = config.CancelamentoHoras;
+        existente.AgendaCompacta = config.AgendaCompacta;
+        existente.AgendaCompactaMaxMin = config.AgendaCompactaMaxMin;
         existente.WhatsApp = whats;
         existente.Instagram = insta;
 
