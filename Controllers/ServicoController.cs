@@ -36,7 +36,7 @@ public class ServicoController : Controller
             ModelState.AddModelError(nameof(Servico.Cor), "Escolha uma das cores da paleta.");
         else
             servico.Cor = servico.Cor.ToUpperInvariant();
-        servico.Descricao = string.IsNullOrWhiteSpace(servico.Descricao) ? null : servico.Descricao.Trim();
+        NormalizarDescricao(servico);
 
         if (ModelState.IsValid)
         {
@@ -67,7 +67,7 @@ public class ServicoController : Controller
             ModelState.AddModelError(nameof(Servico.Cor), "Escolha uma das cores da paleta.");
         else
             servico.Cor = servico.Cor.ToUpperInvariant();
-        servico.Descricao = string.IsNullOrWhiteSpace(servico.Descricao) ? null : servico.Descricao.Trim();
+        NormalizarDescricao(servico);
 
         if (ModelState.IsValid)
         {
@@ -77,6 +77,17 @@ public class ServicoController : Controller
             return RedirectToAction(nameof(Index));
         }
         return View(servico);
+    }
+
+    // O navegador envia a quebra de linha do textarea como \r\n (2 caracteres), mas o contador da tela conta 1.
+    // Normaliza para \n e só então confere o limite, para o que a tela mostra ser o que vale.
+    private void NormalizarDescricao(Servico servico)
+    {
+        var texto = servico.Descricao?.Replace("\r\n", "\n").Replace('\r', '\n').Trim();
+        servico.Descricao = string.IsNullOrWhiteSpace(texto) ? null : texto;
+        ModelState.Remove(nameof(Servico.Descricao));
+        if (servico.Descricao is { Length: > 250 })
+            ModelState.AddModelError(nameof(Servico.Descricao), "Use no máximo 250 caracteres");
     }
 
     public async Task<IActionResult> Delete(int id)
