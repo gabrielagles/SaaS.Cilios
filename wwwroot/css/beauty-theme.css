@@ -1354,3 +1354,22 @@ a.pro-balance-card[href]:hover { box-shadow: 0 0 0 1px var(--dusty); color: var(
 .sinal-card span { font-size: 0.86rem; color: var(--ink-soft); line-height: 1.45; margin-bottom: 4px; }
 .sinal-card small { font-size: 0.78rem; color: var(--ink-soft); }
 .sinal-card small a { color: var(--brand-strong); }
+
+/* Serviço com descrição (página de agendamento): o texto ocupa a largura toda, abaixo de nome e preço */
+.svc-card-wrap { position: relative; margin-bottom: 12px; }
+.svc-card-wrap .svc-card { margin-bottom: 0; }
+.svc-card-wrap.has-desc .svc-card { flex-wrap: wrap; row-gap: 8px; }
+.svc-desc {
+    flex: 1 0 100%; padding-left: 28px;
+    display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+    font-size: 0.84rem; line-height: 1.5; color: var(--ink-soft);
+}
+.svc-card-wrap.open .svc-desc { -webkit-line-clamp: unset; display: block; }
+.svc-card-wrap.has-desc:has(.svc-more:not([hidden])) .svc-card { padding-bottom: 34px; }
+.svc-more {
+    position: absolute; left: 46px; bottom: 12px; border: none; background: none; padding: 0;
+    font: 600 0.78rem var(--font-body); color: var(--brand-strong); cursor: pointer;
+}
+/* Cadastro: contador da descrição */
+.desc-note { display: flex; justify-content: space-between; gap: 10px; }
+.desc-note span:last-child { white-space: nowrap; font-variant-numeric: tabular-nums; }

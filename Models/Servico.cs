@@ -33,6 +33,11 @@ public class Servico
     [Display(Name = "Ativo")]
     public bool Ativo { get; set; } = true;
 
+    // Texto curto para a cliente entender o procedimento (aparece na página de agendamento).
+    [StringLength(250, ErrorMessage = "Use no máximo 250 caracteres")]
+    [Display(Name = "Descrição para a cliente")]
+    public string? Descricao { get; set; }
+
     [NotMapped]
     public string DuracaoTexto => DuracaoHelper.Texto(DuracaoMinutos);
 }

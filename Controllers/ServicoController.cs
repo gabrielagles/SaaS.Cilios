@@ -36,6 +36,7 @@ public class ServicoController : Controller
             ModelState.AddModelError(nameof(Servico.Cor), "Escolha uma das cores da paleta.");
         else
             servico.Cor = servico.Cor.ToUpperInvariant();
+        servico.Descricao = string.IsNullOrWhiteSpace(servico.Descricao) ? null : servico.Descricao.Trim();
 
         if (ModelState.IsValid)
         {
@@ -66,6 +67,7 @@ public class ServicoController : Controller
             ModelState.AddModelError(nameof(Servico.Cor), "Escolha uma das cores da paleta.");
         else
             servico.Cor = servico.Cor.ToUpperInvariant();
+        servico.Descricao = string.IsNullOrWhiteSpace(servico.Descricao) ? null : servico.Descricao.Trim();
 
         if (ModelState.IsValid)
         {

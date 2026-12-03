@@ -1,0 +1,25 @@
+@* Cartão de um serviço na página de agendamento: nome, duração, preço e a descrição (se houver).
+   Toda a área do cartão leva para a escolha do dia; "ver mais" só abre o texto. *@
+@model (Servico Servico, int? ProfissionalId)
+@{
+    var s = Model.Servico;
+    var temDesc = !string.IsNullOrWhiteSpace(s.Descricao);
+}
+<div class="svc-card-wrap @(temDesc ? "has-desc" : "")">
+    <a class="svc-card" asp-controller="Agendar" asp-action="Data" asp-route-servicoId="@s.Id" asp-route-profissionalId="@Model.ProfissionalId">
+        <span class="svc-dot" style="background-color:@(CorHelper.Seguro(s.Cor))"></span>
+        <span class="svc-info">
+            <strong>@s.Nome</strong>
+            <span>@s.DuracaoTexto</span>
+        </span>
+        <span class="svc-price">R$ @s.Preco.ToString("N2")</span>
+        @if (temDesc)
+        {
+            <span class="svc-desc">@s.Descricao</span>
+        }
+    </a>
+    @if (temDesc)
+    {
+        <button type="button" class="svc-more" hidden aria-expanded="false">ver mais</button>
+    }
+</div>
