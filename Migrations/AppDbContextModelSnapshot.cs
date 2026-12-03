@@ -140,6 +140,12 @@ namespace SaaS.Cilios.Migrations
 
                     MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<bool>("AgendaCompacta")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<int>("AgendaCompactaMaxMin")
+                        .HasColumnType("int");
+
                     b.Property<int>("AntecedenciaHoras")
                         .HasColumnType("int");
 

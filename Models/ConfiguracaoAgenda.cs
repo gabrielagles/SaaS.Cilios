@@ -39,6 +39,16 @@ public class ConfiguracaoAgenda
     [Display(Name = "Cliente cancela até (horas antes)")]
     public int CancelamentoHoras { get; set; } = 12;
 
+    // Agenda compacta: com uma cliente já marcada no dia, o agendamento online só oferece horários
+    // que deixem no máximo AgendaCompactaMaxMin minutos parados antes ou depois de outro atendimento.
+    // A primeira cliente do dia vê todos os horários. Não vale para o que é marcado no painel.
+    [Display(Name = "Agenda compacta")]
+    public bool AgendaCompacta { get; set; }
+
+    [Range(30, 480, ErrorMessage = "Entre 30 minutos e 8 horas")]
+    [Display(Name = "Tempo máximo parado entre clientes")]
+    public int AgendaCompactaMaxMin { get; set; } = 120;
+
     [StringLength(20)]
     [Display(Name = "WhatsApp para contato")]
     public string? WhatsApp { get; set; }

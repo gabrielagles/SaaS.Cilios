@@ -124,6 +124,32 @@
         </div>
         <p class="field-note" style="margin-top:-6px;">O intervalo é o tempo livre depois de cada atendimento (limpeza, descanso). A cliente só cancela sozinha até esse número de horas antes do horário. O WhatsApp e o Instagram aparecem como ícones na página de agendamento.</p>
 
+        <div class="section-label">Agenda compacta</div>
+        <div class="compacta-box">
+            <label class="toggle-row" style="margin-bottom:10px;">
+                <input asp-for="Config.AgendaCompacta" class="toggle-input" id="agendaCompacta" />
+                <span class="toggle-track"><span class="toggle-thumb"></span></span>
+                Evitar horários espalhados no dia
+            </label>
+            <p class="field-note" style="margin-top:0;">
+                A primeira cliente do dia vê todos os horários. Depois disso, o agendamento online só oferece horários
+                próximos de quem já marcou, para o dia não ficar com buracos grandes (ex.: uma cliente às 12h e outra às 20h).
+                Vale para cada profissional e só para o agendamento online: no painel você marca qualquer horário.
+            </p>
+            <div class="field-group" id="compactaTempo" style="margin:12px 0 0;">
+                <label asp-for="Config.AgendaCompactaMaxMin" class="field-label"></label>
+                <select asp-for="Config.AgendaCompactaMaxMin" class="input-pill select-pill" id="compactaMax">
+                    <option value="60">1 hora</option>
+                    <option value="90">1h30</option>
+                    <option value="120">2 horas</option>
+                    <option value="180">3 horas</option>
+                    <option value="240">4 horas</option>
+                </select>
+                <span asp-validation-for="Config.AgendaCompactaMaxMin" class="text-danger"></span>
+                <p class="field-note" id="compactaExemplo"></p>
+            </div>
+        </div>
+
         <div class="form-actions" style="margin-top:20px;">
             <button type="submit" class="btn-pill">Salvar regras</button>
         </div>
@@ -207,6 +233,23 @@
 
 @section Scripts {
     <script>
+        (function () {
+            var liga = document.getElementById('agendaCompacta');
+            var bloco = document.getElementById('compactaTempo');
+            var sel = document.getElementById('compactaMax');
+            var ex = document.getElementById('compactaExemplo');
+            if (!liga) return;
+            function hora(min) { var h = Math.floor(min / 60), m = min % 60; return h + 'h' + (m ? ('0' + m).slice(-2) : ''); }
+            function atualizar() {
+                bloco.style.opacity = liga.checked ? '1' : '.5';
+                var max = parseInt(sel.value, 10);
+                ex.textContent = 'Exemplo: cliente marcada das 9h às 10h. A próxima pode começar até ' + hora(600 + max) +
+                    ' (até ' + sel.options[sel.selectedIndex].text + ' livre depois que ela termina).';
+            }
+            liga.addEventListener('change', atualizar);
+            sel.addEventListener('change', atualizar);
+            atualizar();
+        })();
         document.querySelectorAll('.week-toggle').forEach(function (cb) {
             cb.addEventListener('change', function () {
                 cb.closest('.week-row').classList.toggle('off', !cb.checked);

@@ -55,7 +55,9 @@ public static class Disponibilidade
     //  - só dentro dos períodos de atendimento do dia da semana (o serviço precisa caber inteiro);
     //  - respeita a antecedência mínima e o limite de dias à frente;
     //  - não pode bater com bloqueios;
-    //  - mantém o intervalo (folga) entre atendimentos, antes e depois de cada um.
+    //  - mantém o intervalo (folga) entre atendimentos, antes e depois de cada um;
+    //  - agenda compacta (opcional): se o dia já tem cliente, só oferece horários que deixem no máximo
+    //    AgendaCompactaMaxMin minutos parados até o atendimento vizinho (antes ou depois).
     public static List<DateTime> HorariosLivres(DadosAgenda dados, DateTime dia, int duracaoMin, DateTime agora)
     {
         var resultado = new List<DateTime>();
@@ -68,6 +70,11 @@ public static class Disponibilidade
         var menorInicio = agora.AddHours(cfg.AntecedenciaHoras);
         var passo = Math.Max(5, cfg.PassoMin);
         var folga = Math.Max(0, cfg.IntervaloMin);
+
+        // Agenda compacta: âncoras são os atendimentos já marcados nesse dia (dessa agenda).
+        var doDia = dados.Agendamentos.Where(a => a.DataHora.Date == dia).ToList();
+        var compacta = cfg.AgendaCompacta && doDia.Any();
+        var maxParado = Math.Max(cfg.AgendaCompactaMaxMin, folga);
 
         var periodos = dados.Horarios
             .Where(h => h.DiaSemana == (int)dia.DayOfWeek)
@@ -94,11 +101,21 @@ public static class Disponibilidade
                     a.DataHora < fim.AddMinutes(folga));
                 if (ocupado) continue;
 
+                if (compacta && !doDia.Any(a => Parado(fim, a.DataHora) <= maxParado || Parado(a.Fim, inicio) <= maxParado))
+                    continue;
+
                 resultado.Add(inicio);
             }
         }
 
         return resultado.Distinct().OrderBy(x => x).ToList();
+    }
+
+    // Minutos parados entre o fim de um atendimento e o começo do seguinte (negativo = na ordem contrária).
+    private static double Parado(DateTime fimAnterior, DateTime inicioSeguinte)
+    {
+        var min = (inicioSeguinte - fimAnterior).TotalMinutes;
+        return min < 0 ? double.MaxValue : min;
     }
 
     // Dias (sem hora) que têm pelo menos um horário livre.
