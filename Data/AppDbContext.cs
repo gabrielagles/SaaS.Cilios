@@ -30,6 +30,19 @@ public class AppDbContext : DbContext
             .HasForeignKey(a => a.ProfissionalId)
             .OnDelete(DeleteBehavior.SetNull);
 
+        // Horários próprios e folgas de uma profissional somem junto com ela.
+        modelBuilder.Entity<HorarioFuncionamento>()
+            .HasOne<Profissional>()
+            .WithMany()
+            .HasForeignKey(h => h.ProfissionalId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        modelBuilder.Entity<BloqueioAgenda>()
+            .HasOne(b => b.Profissional)
+            .WithMany()
+            .HasForeignKey(b => b.ProfissionalId)
+            .OnDelete(DeleteBehavior.Cascade);
+
         // Serviços que cada profissional faz (tabela de ligação ProfissionalServicos)
         modelBuilder.Entity<Profissional>()
             .HasMany(p => p.Servicos)

@@ -9,7 +9,7 @@
 }
 
 <div class="agenda-header">
-    <a class="voltar-link" asp-action="Calendario" asp-route-mes="@Model.DiaSelecionado.Month" asp-route-ano="@Model.DiaSelecionado.Year">&lsaquo; Voltar</a>
+    <a class="voltar-link" asp-action="Calendario" asp-route-mes="@Model.DiaSelecionado.Month" asp-route-ano="@Model.DiaSelecionado.Year" asp-route-profissionalId="@Model.ProfissionalId">&lsaquo; Voltar</a>
     <a class="avatar-wrap" asp-controller="Conta" asp-action="Index" title="Editar conta">
         @if (!string.IsNullOrEmpty(config?.FotoCaminho))
         {
@@ -25,6 +25,8 @@
 </div>
 
 <h1 class="agenda-title">Agenda @nomeExibicao</h1>
+
+<partial name="_FiltroProfissional" model="@((Model.Profissionais, Model.ProfissionalId, "AgendaDia", new Dictionary<string, string> { ["data"] = Model.DiaSelecionado.ToString("yyyy-MM-dd") }))" />
 
 <div class="agenda-date-row">
     <h2>@Model.DiaSelecionado.ToString("dd/MM/yyyy")</h2>
@@ -47,7 +49,7 @@ else
                 <div class="tl-time">@ag.DataHora.ToString("HH:mm")<small>até @ag.Fim.ToString("HH:mm")</small></div>
                 <div class="tl-main">
                     <div class="tl-cliente">@ag.ClienteNome @if (ag.Origem == OrigemAgendamento.Online) { <span class="online-tag">online</span> }</div>
-                    <div class="tl-servico">@ag.Servico?.Nome</div>
+                    <div class="tl-servico">@ag.Servico?.Nome@if (ag.Profissional != null && Model.ProfissionalId == null) { <span class="tl-pro">@ag.Profissional.Nome</span> }</div>
                 </div>
                 <div class="tl-valor">R$ @(ag.Valor.ToString("N2"))@if (ag.Concluido) { <span class="tl-done">Concluído</span> }</div>
             </div>
@@ -87,7 +89,7 @@ else
                 <div class="tl-time">@ag.DataHora.ToString("HH:mm")<small>até @ag.Fim.ToString("HH:mm")</small></div>
                 <div class="tl-main">
                     <div class="tl-cliente">@ag.ClienteNome @if (ag.Origem == OrigemAgendamento.Online) { <span class="online-tag">online</span> }</div>
-                    <div class="tl-servico">@ag.Servico?.Nome</div>
+                    <div class="tl-servico">@ag.Servico?.Nome@if (ag.Profissional != null && Model.ProfissionalId == null) { <span class="tl-pro">@ag.Profissional.Nome</span> }</div>
                 </div>
                 <div class="tl-valor">R$ @ag.Valor.ToString("N2")</div>
             </div>
@@ -121,11 +123,11 @@ else
                     {
                         <div class="agenda-list-detail-row">
                             <span>@ag.DataHora.ToString("HH'h'mm") - @ag.ClienteNome</span>
-                            <span>@ag.Servico?.Nome</span>
+                            <span>@ag.Servico?.Nome@(ag.Profissional != null && Model.ProfissionalId == null ? " · " + ag.Profissional.Nome : "")</span>
                         </div>
                     }
                     <div class="agenda-list-detail-row" style="margin-top:6px;">
-                        <a asp-action="AgendaDia" asp-route-data="@dia.Data.ToString("yyyy-MM-dd")" onclick="event.stopPropagation()">Ver dia completo &rarr;</a>
+                        <a asp-action="AgendaDia" asp-route-data="@dia.Data.ToString("yyyy-MM-dd")" asp-route-profissionalId="@Model.ProfissionalId" onclick="event.stopPropagation()">Ver dia completo &rarr;</a>
                     </div>
                 </div>
             </div>

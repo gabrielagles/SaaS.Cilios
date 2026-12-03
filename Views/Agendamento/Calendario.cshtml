@@ -31,6 +31,8 @@
 
 <h1 class="agenda-title">Agenda @nomeExibicao</h1>
 
+<partial name="_FiltroProfissional" model="@((Model.Profissionais, Model.ProfissionalId, "Calendario", new Dictionary<string, string> { ["mes"] = Model.Mes.ToString(), ["ano"] = Model.Ano.ToString() }))" />
+
 <div class="calendar-card">
     <div class="cal-head">
         <div>
@@ -38,14 +40,18 @@
             <h2 class="cal-month">@mesesCompletos[Model.Mes]</h2>
         </div>
         <div class="cal-arrows">
-            <a class="nav-arrow" aria-label="Mês anterior" asp-action="Calendario" asp-route-mes="@mesAnterior" asp-route-ano="@anoDoMesAnterior">&lsaquo;</a>
-            <a class="nav-arrow" aria-label="Próximo mês" asp-action="Calendario" asp-route-mes="@mesSeguinte" asp-route-ano="@anoDoMesSeguinte">&rsaquo;</a>
+            <a class="nav-arrow" aria-label="Mês anterior" asp-action="Calendario" asp-route-mes="@mesAnterior" asp-route-ano="@anoDoMesAnterior" asp-route-profissionalId="@Model.ProfissionalId">&lsaquo;</a>
+            <a class="nav-arrow" aria-label="Próximo mês" asp-action="Calendario" asp-route-mes="@mesSeguinte" asp-route-ano="@anoDoMesSeguinte" asp-route-profissionalId="@Model.ProfissionalId">&rsaquo;</a>
         </div>
     </div>
 
     <details class="cal-jump">
         <summary>Ir para outro mês</summary>
         <form method="get" asp-action="Calendario" id="formCalendario">
+            @if (Model.ProfissionalId != null)
+            {
+                <input type="hidden" name="profissionalId" value="@Model.ProfissionalId" />
+            }
             <select name="mes" aria-label="Mês" onchange="document.getElementById('formCalendario').submit()">
                 @for (int m = 1; m <= 12; m++)
                 {
@@ -77,7 +83,7 @@
             if (dia.Hoje) { classes += " today"; }
             var rotulo = dia.Data.ToString("d 'de' MMMM") + (dia.QuantidadeAgendamentos > 0 ? ", " + dia.QuantidadeAgendamentos + " agendamento(s)" : "");
 
-            <a class="@classes" aria-label="@rotulo" asp-action="AgendaDia" asp-route-data="@dia.Data.ToString("yyyy-MM-dd")">@dia.Data.Day</a>
+            <a class="@classes" aria-label="@rotulo" asp-action="AgendaDia" asp-route-data="@dia.Data.ToString("yyyy-MM-dd")" asp-route-profissionalId="@Model.ProfissionalId">@dia.Data.Day</a>
         }
     </div>
 </div>
@@ -102,11 +108,11 @@
                     {
                         <div class="agenda-list-detail-row">
                             <span>@ag.DataHora.ToString("HH'h'mm") - @ag.ClienteNome</span>
-                            <span>@ag.Servico?.Nome</span>
+                            <span>@ag.Servico?.Nome@(ag.Profissional != null && Model.ProfissionalId == null ? " · " + ag.Profissional.Nome : "")</span>
                         </div>
                     }
                     <div class="agenda-list-detail-row" style="margin-top:6px;">
-                        <a asp-action="AgendaDia" asp-route-data="@dia.Data.ToString("yyyy-MM-dd")" onclick="event.stopPropagation()">Ver dia completo &rarr;</a>
+                        <a asp-action="AgendaDia" asp-route-data="@dia.Data.ToString("yyyy-MM-dd")" asp-route-profissionalId="@Model.ProfissionalId" onclick="event.stopPropagation()">Ver dia completo &rarr;</a>
                     </div>
                 </div>
             </div>

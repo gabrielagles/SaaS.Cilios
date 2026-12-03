@@ -89,7 +89,11 @@
 
     @if (!nova)
     {
-        <p style="text-align:center;margin-top:18px;"><a asp-action="Delete" asp-route-id="@Model.Id" class="link-danger">Excluir profissional</a></p>
+        <p style="text-align:center;margin-top:18px;">
+            <a asp-action="Horarios" asp-route-id="@Model.Id" class="link-plain">Horários dela</a>
+            &nbsp;·&nbsp;
+            <a asp-action="Delete" asp-route-id="@Model.Id" class="link-danger">Excluir profissional</a>
+        </p>
     }
 </div>
 

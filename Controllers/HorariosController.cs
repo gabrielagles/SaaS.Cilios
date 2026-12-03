@@ -13,11 +13,6 @@ public class HorariosController : Controller
 {
     private readonly AppDbContext _context;
 
-    // Ordem exibida na tela: segunda a domingo (0 = domingo no DayOfWeek do .NET)
-    private static readonly int[] OrdemDias = { 1, 2, 3, 4, 5, 6, 0 };
-    private static readonly string[] NomesDias =
-        { "Domingo", "Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado" };
-
     public HorariosController(AppDbContext context)
     {
         _context = context;
@@ -34,41 +29,7 @@ public class HorariosController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> SalvarSemana(SemanaForm semana)
     {
-        var novos = new List<HorarioFuncionamento>();
-        string? erro = null;
-
-        foreach (var d in semana.Dias)
-        {
-            if (!d.Ativo) continue;
-
-            var nome = NomesDias[Math.Clamp(d.DiaSemana, 0, 6)];
-
-            TimeSpan i1 = default, f1 = default;
-            var ok1 = TentarHora(d.Inicio1, out i1) && TentarHora(d.Fim1, out f1) && i1 < f1;
-            if (!ok1)
-            {
-                erro = nome + ": informe o início e o fim do atendimento (o início precisa ser antes do fim).";
-                break;
-            }
-            novos.Add(new HorarioFuncionamento { DiaSemana = d.DiaSemana, Inicio = i1, Fim = f1 });
-
-            var temSegundo = !string.IsNullOrWhiteSpace(d.Inicio2) || !string.IsNullOrWhiteSpace(d.Fim2);
-            if (!temSegundo) continue;
-
-            TimeSpan i2 = default, f2 = default;
-            var ok2 = TentarHora(d.Inicio2, out i2) && TentarHora(d.Fim2, out f2) && i2 < f2;
-            if (!ok2)
-            {
-                erro = nome + ": o segundo período está incompleto ou com o início depois do fim.";
-                break;
-            }
-            if (i2 < f1)
-            {
-                erro = nome + ": o segundo período precisa começar depois do fim do primeiro.";
-                break;
-            }
-            novos.Add(new HorarioFuncionamento { DiaSemana = d.DiaSemana, Inicio = i2, Fim = f2 });
-        }
+        var (novos, erro) = SemanaHorarios.Ler(semana, profissionalId: null);
 
         if (erro != null)
         {
@@ -76,7 +37,8 @@ public class HorariosController : Controller
             return View("Index", await MontarAsync(diasPostados: semana.Dias));
         }
 
-        _context.HorariosFuncionamento.RemoveRange(_context.HorariosFuncionamento);
+        // Só o horário do estúdio: os horários próprios das profissionais ficam como estão.
+        _context.HorariosFuncionamento.RemoveRange(_context.HorariosFuncionamento.Where(h => h.ProfissionalId == null));
         _context.HorariosFuncionamento.AddRange(novos);
         await _context.SaveChangesAsync();
 
@@ -125,6 +87,8 @@ public class HorariosController : Controller
         existente.DiasAFrente = config.DiasAFrente;
         existente.PassoMin = config.PassoMin;
         existente.CancelamentoHoras = config.CancelamentoHoras;
+        existente.AgendaCompacta = config.AgendaCompacta;
+        existente.AgendaCompactaMaxMin = config.AgendaCompactaMaxMin;
         existente.WhatsApp = whats;
         existente.Instagram = insta;
 
@@ -137,8 +101,14 @@ public class HorariosController : Controller
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> AdicionarBloqueio(
-        string? dataInicio, string? dataFim, string? horaInicio, string? horaFim, string? motivo)
+        string? dataInicio, string? dataFim, string? horaInicio, string? horaFim, string? motivo, int? profissionalId)
     {
+        if (profissionalId != null && !await _context.Profissionais.AnyAsync(p => p.Id == profissionalId))
+        {
+            TempData["Erro"] = "Profissional não encontrada.";
+            return RedirectToAction(nameof(Index));
+        }
+
         if (!DateTime.TryParseExact(dataInicio, "yyyy-MM-dd", CultureInfo.InvariantCulture,
                 DateTimeStyles.None, out var di))
         {
@@ -154,7 +124,7 @@ public class HorariosController : Controller
         {
             // Com horário: bloqueia só aquela faixa, no dia da data inicial
             TimeSpan hi = default, hf = default;
-            var ok = TentarHora(horaInicio, out hi) && TentarHora(horaFim, out hf) && hi < hf;
+            var ok = SemanaHorarios.TentarHora(horaInicio, out hi) && SemanaHorarios.TentarHora(horaFim, out hf) && hi < hf;
             if (!ok)
             {
                 TempData["Erro"] = "Informe o horário de início e de fim (o início precisa ser antes do fim).";
@@ -186,7 +156,7 @@ public class HorariosController : Controller
         var texto = string.IsNullOrWhiteSpace(motivo) ? null : motivo.Trim();
         if (texto != null && texto.Length > 120) texto = texto.Substring(0, 120);
 
-        _context.Bloqueios.Add(new BloqueioAgenda { Inicio = inicio, Fim = fim, Motivo = texto });
+        _context.Bloqueios.Add(new BloqueioAgenda { Inicio = inicio, Fim = fim, Motivo = texto, ProfissionalId = profissionalId });
         await _context.SaveChangesAsync();
 
         TempData["Sucesso"] = "Bloqueio adicionado.";
@@ -214,6 +184,7 @@ public class HorariosController : Controller
         List<DiaHorarioForm>? diasPostados = null, ConfiguracaoAgenda? configPostada = null)
     {
         var salvos = await _context.HorariosFuncionamento
+            .Where(h => h.ProfissionalId == null)
             .OrderBy(h => h.DiaSemana).ThenBy(h => h.Inicio)
             .ToListAsync();
 
@@ -221,60 +192,18 @@ public class HorariosController : Controller
 
         var agora = DateTime.Now;
         var bloqueios = await _context.Bloqueios
+            .Include(b => b.Profissional)
             .Where(b => b.Fim > agora)
             .OrderBy(b => b.Inicio)
             .ToListAsync();
 
         return new HorariosViewModel
         {
-            Dias = diasPostados ?? DiasDoBanco(salvos),
+            Dias = diasPostados ?? SemanaHorarios.ParaFormulario(salvos),
             Config = configPostada ?? config ?? new ConfiguracaoAgenda(),
             Bloqueios = bloqueios,
-            HorariosSalvos = salvos.Any()
+            HorariosSalvos = salvos.Any(),
+            Profissionais = await _context.Profissionais.OrderBy(p => p.Ordem).ThenBy(p => p.Nome).ToListAsync()
         };
-    }
-
-    private static List<DiaHorarioForm> DiasDoBanco(List<HorarioFuncionamento> salvos)
-    {
-        var lista = new List<DiaHorarioForm>();
-
-        foreach (var dia in OrdemDias)
-        {
-            var form = new DiaHorarioForm { DiaSemana = dia, Inicio1 = "09:00", Fim1 = "18:00" };
-
-            if (!salvos.Any())
-            {
-                // Nada configurado ainda: sugere segunda a sábado, das 9h às 18h
-                form.Ativo = dia != 0;
-            }
-            else
-            {
-                var periodos = salvos.Where(h => h.DiaSemana == dia).OrderBy(h => h.Inicio).ToList();
-                form.Ativo = periodos.Any();
-                if (periodos.Count > 0)
-                {
-                    form.Inicio1 = Hora(periodos[0].Inicio);
-                    form.Fim1 = Hora(periodos[0].Fim);
-                }
-                if (periodos.Count > 1)
-                {
-                    form.Inicio2 = Hora(periodos[1].Inicio);
-                    form.Fim2 = Hora(periodos[1].Fim);
-                }
-            }
-
-            lista.Add(form);
-        }
-
-        return lista;
-    }
-
-    private static string Hora(TimeSpan t) => $"{(int)t.TotalHours:00}:{t.Minutes:00}";
-
-    private static bool TentarHora(string? texto, out TimeSpan hora)
-    {
-        hora = default;
-        if (string.IsNullOrWhiteSpace(texto)) return false;
-        return TimeSpan.TryParseExact(texto.Trim(), @"hh\:mm", CultureInfo.InvariantCulture, out hora);
     }
 }
