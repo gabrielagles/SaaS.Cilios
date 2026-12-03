@@ -1,17 +1,35 @@
 @model Agendamento
-@{ ViewData["Title"] = "Excluir Agendamento"; }
+@{
+    ViewData["Title"] = "Excluir Agendamento";
+    var cor = CorHelper.Seguro(Model.Servico?.Cor);
+}
 
 <div class="confirm-card">
     <div class="confirm-icon">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m3 0-1 14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2L4 6h16z" stroke-linecap="round" stroke-linejoin="round"/></svg>
     </div>
     <h1>Excluir agendamento?</h1>
-    <p>Tem certeza que deseja excluir o agendamento de</p>
-    <p class="confirm-detail">@Model.ClienteNome — @Model.Servico?.Nome, @Model.DataHora.ToString("dd/MM/yyyy HH:mm")</p>
+    <p>O agendamento abaixo será apagado de vez, inclusive do histórico e do Balanço.</p>
 
-    <form asp-action="Delete" method="post">
-        <input type="hidden" asp-for="Id" />
-        <button type="submit" class="btn-pill-danger">Sim, excluir</button>
-    </form>
-    <a asp-action="Index" class="btn-pill-ghost">Cancelar</a>
+    <div class="confirm-summary">
+        <span class="svc-dot" style="background-color:@cor"></span>
+        <div>
+            <strong>@Model.ClienteNome</strong>
+            <span>@Model.Servico?.Nome@(Model.Profissional != null ? " · com " + Model.Profissional.Nome : "")</span>
+            <span class="cap-first">@Model.DataHora.ToString("dddd, dd/MM/yyyy 'às' HH:mm")</span>
+        </div>
+    </div>
+
+    @if (Model.Status != StatusAgendamento.Cancelado)
+    {
+        <p class="confirm-tip">A cliente só desmarcou? Prefira <strong>cancelar</strong>: o horário fica livre e o registro continua no histórico.</p>
+    }
+
+    <div class="confirm-actions">
+        <a asp-action="Index" class="btn-pill-ghost">Voltar</a>
+        <form asp-action="Delete" method="post">
+            <input type="hidden" asp-for="Id" />
+            <button type="submit" class="btn-pill-danger">Sim, excluir</button>
+        </form>
+    </div>
 </div>

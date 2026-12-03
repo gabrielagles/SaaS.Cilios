@@ -137,6 +137,7 @@ public class AgendamentoController : Controller
     {
         var agendamento = await _context.Agendamentos
             .Include(a => a.Servico)
+            .Include(a => a.Profissional)
             .FirstOrDefaultAsync(a => a.Id == id);
         if (agendamento == null) return NotFound();
         return View(agendamento);
