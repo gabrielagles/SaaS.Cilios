@@ -23,7 +23,7 @@ chmod +x "$D"/deploy.sh "$D"/novo-estudio.sh "$D"/configurar-*.sh
 
 ## Criar um estúdio
 
-1. No painel do domínio, crie o subdomínio (ex.: `prima.agles.com.br`) apontando para o IP da VPS, num registro do tipo **A**.
+1. No painel do domínio, crie o subdomínio (ex.: `prima.veloora.com.br`) apontando para o IP da VPS, num registro do tipo **A**.
 2. Na VPS:
 
 ```bash
