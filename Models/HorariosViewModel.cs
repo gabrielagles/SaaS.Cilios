@@ -21,4 +21,14 @@ public class HorariosViewModel
     public ConfiguracaoAgenda Config { get; set; } = new();
     public List<BloqueioAgenda> Bloqueios { get; set; } = new();
     public bool HorariosSalvos { get; set; }
+    public List<Profissional> Profissionais { get; set; } = new();
+}
+
+// Tela "Horários" de uma profissional
+public class HorariosProfissionalViewModel
+{
+    public Profissional Profissional { get; set; } = null!;
+    public bool HorarioProprio { get; set; }
+    public List<DiaHorarioForm> Dias { get; set; } = new();
+    public string ResumoEstudio { get; set; } = "";
 }

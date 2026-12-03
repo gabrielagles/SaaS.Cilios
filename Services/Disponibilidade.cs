@@ -24,9 +24,18 @@ public static class Disponibilidade
         var janelaFim = ate.Date.AddDays(2);
 
         var config = await context.ConfiguracoesAgenda.FirstOrDefaultAsync() ?? new ConfiguracaoAgenda();
-        var horarios = await context.HorariosFuncionamento.ToListAsync();
+
+        // Horário: o próprio da profissional (se ela usa) ou o do estúdio.
+        var usaProprio = profissionalId != null &&
+            await context.Profissionais.AnyAsync(p => p.Id == profissionalId && p.HorarioProprio);
+        var horarios = usaProprio
+            ? await context.HorariosFuncionamento.Where(h => h.ProfissionalId == profissionalId).ToListAsync()
+            : await context.HorariosFuncionamento.Where(h => h.ProfissionalId == null).ToListAsync();
+
+        // Bloqueios: os do estúdio inteiro + as folgas dela. Sem profissional (estúdio sem equipe), contam todos.
         var bloqueios = await context.Bloqueios
             .Where(b => b.Fim > janelaInicio && b.Inicio < janelaFim)
+            .Where(b => profissionalId == null || b.ProfissionalId == null || b.ProfissionalId == profissionalId)
             .ToListAsync();
         var agendamentos = await AgendaRegras.DaAgenda(context.Agendamentos, profissionalId)
             .Where(a => a.Status != StatusAgendamento.Cancelado

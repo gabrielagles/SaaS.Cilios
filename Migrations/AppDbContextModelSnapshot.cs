@@ -122,7 +122,12 @@ namespace SaaS.Cilios.Migrations
                         .HasMaxLength(120)
                         .HasColumnType("varchar(120)");
 
+                    b.Property<int?>("ProfissionalId")
+                        .HasColumnType("int");
+
                     b.HasKey("Id");
+
+                    b.HasIndex("ProfissionalId");
 
                     b.ToTable("Bloqueios");
                 });
@@ -237,7 +242,12 @@ namespace SaaS.Cilios.Migrations
                     b.Property<TimeSpan>("Inicio")
                         .HasColumnType("time(6)");
 
+                    b.Property<int?>("ProfissionalId")
+                        .HasColumnType("int");
+
                     b.HasKey("Id");
+
+                    b.HasIndex("ProfissionalId");
 
                     b.ToTable("HorariosFuncionamento");
                 });
@@ -262,6 +272,9 @@ namespace SaaS.Cilios.Migrations
 
                     b.Property<int>("FotoVersao")
                         .HasColumnType("int");
+
+                    b.Property<bool>("HorarioProprio")
+                        .HasColumnType("tinyint(1)");
 
                     b.Property<string>("Nome")
                         .IsRequired()
@@ -339,6 +352,24 @@ namespace SaaS.Cilios.Migrations
                     b.Navigation("Profissional");
 
                     b.Navigation("Servico");
+                });
+
+            modelBuilder.Entity("SaaS.Cilios.Models.BloqueioAgenda", b =>
+                {
+                    b.HasOne("SaaS.Cilios.Models.Profissional", "Profissional")
+                        .WithMany()
+                        .HasForeignKey("ProfissionalId")
+                        .OnDelete(DeleteBehavior.Cascade);
+
+                    b.Navigation("Profissional");
+                });
+
+            modelBuilder.Entity("SaaS.Cilios.Models.HorarioFuncionamento", b =>
+                {
+                    b.HasOne("SaaS.Cilios.Models.Profissional", null)
+                        .WithMany()
+                        .HasForeignKey("ProfissionalId")
+                        .OnDelete(DeleteBehavior.Cascade);
                 });
 #pragma warning restore 612, 618
         }

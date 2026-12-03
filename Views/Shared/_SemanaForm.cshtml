@@ -1,0 +1,28 @@
+@* Grade da semana (dia ativo + até dois períodos). Envia Dias[i].* — usada no horário do estúdio e no de cada profissional. *@
+@model List<DiaHorarioForm>
+@{
+    var nomesDia = new[] { "Domingo", "Segunda-feira", "Terça-feira", "Quarta-feira", "Quinta-feira", "Sexta-feira", "Sábado" };
+}
+        <div class="week-list">
+            @for (int i = 0; i < Model.Count; i++)
+            {
+                var d = Model[i];
+                <div class="week-row @(d.Ativo ? "" : "off")">
+                    <input type="hidden" name="Dias[@i].DiaSemana" value="@d.DiaSemana" />
+                    <label class="toggle-row week-day">
+                        <input type="checkbox" name="Dias[@i].Ativo" value="true" class="toggle-input week-toggle" checked="@d.Ativo" />
+                        <span class="toggle-track"><span class="toggle-thumb"></span></span>
+                        @nomesDia[d.DiaSemana]
+                    </label>
+                    <div class="week-periods">
+                        <input type="time" name="Dias[@i].Inicio1" value="@d.Inicio1" class="input-pill time-pill" />
+                        <span>às</span>
+                        <input type="time" name="Dias[@i].Fim1" value="@d.Fim1" class="input-pill time-pill" />
+                        <span class="week-sep">e</span>
+                        <input type="time" name="Dias[@i].Inicio2" value="@d.Inicio2" class="input-pill time-pill" />
+                        <span>às</span>
+                        <input type="time" name="Dias[@i].Fim2" value="@d.Fim2" class="input-pill time-pill" />
+                    </div>
+                </div>
+            }
+        </div>

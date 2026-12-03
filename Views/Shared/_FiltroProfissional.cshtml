@@ -1,0 +1,23 @@
+@* Filtro "Todas / Bella / Luana..." da agenda. Só aparece quando o estúdio tem profissionais.
+   Modelo: (profissionais, selecionada, action, rota atual sem o profissionalId). *@
+@model (List<Profissional> Pros, int? Sel, string Acao, Dictionary<string, string> Rota)
+@{
+    string Link(int? id)
+    {
+        var rota = new RouteValueDictionary(Model.Rota.ToDictionary(k => k.Key, v => (object?)v.Value));
+        if (id != null) rota["profissionalId"] = id;
+        return Url.Action(Model.Acao, rota) ?? "#";
+    }
+}
+@if (Model.Pros.Count > 0)
+{
+    <nav class="pro-filter" aria-label="Filtrar por profissional">
+        <a href="@Link(null)" class="pro-chip @(Model.Sel == null ? "on" : "")" aria-current="@(Model.Sel == null ? "true" : null)">Todas</a>
+        @foreach (var p in Model.Pros)
+        {
+            <a href="@Link(p.Id)" class="pro-chip @(Model.Sel == p.Id ? "on" : "")" aria-current="@(Model.Sel == p.Id ? "true" : null)">
+                <partial name="_FotoProfissional" model="p" />@p.Nome
+            </a>
+        }
+    </nav>
+}

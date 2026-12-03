@@ -4,11 +4,22 @@
     var meses = new[] { "", "Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro" };
     int mesAtual = (int)ViewBag.Mes;
     int anoAtual = (int)ViewBag.Ano;
+    var profissionais = ViewBag.Profissionais as List<Profissional> ?? new();
+    var profissionalId = ViewBag.ProfissionalId as int?;
+    var porProfissional = ViewBag.PorProfissional as List<BalancoProfissional> ?? new();
+    var selecionada = profissionais.FirstOrDefault(p => p.Id == profissionalId);
+    var mostrarColunaPro = profissionais.Any() && profissionalId == null;
 }
 
-<h1>Balanço Mensal</h1>
+<h1>Balanço Mensal@(selecionada != null ? " · " + selecionada.Nome : "")</h1>
+
+<partial name="_FiltroProfissional" model="@((profissionais, profissionalId, "Relatorio", new Dictionary<string, string> { ["mes"] = mesAtual.ToString(), ["ano"] = anoAtual.ToString() }))" />
 
 <form method="get" class="balance-filter">
+    @if (profissionalId != null)
+    {
+        <input type="hidden" name="profissionalId" value="@profissionalId" />
+    }
     <div class="field-group">
         <label class="field-label">Mês</label>
         <select name="mes" class="input-pill select-pill">
@@ -59,6 +70,41 @@
     </div>
 </div>
 
+@if (porProfissional.Any())
+{
+    var maior = porProfissional.Max(x => x.Total);
+    <div class="section-label">Por profissional</div>
+    <div class="pro-balance">
+        @foreach (var item in porProfissional)
+        {
+            var pct = maior > 0 ? (int)Math.Round(item.Total / maior * 100) : 0;
+            var pctRecebido = item.Total > 0 ? (int)Math.Round(item.Recebido / item.Total * 100) : 0;
+            <a class="pro-balance-card" href="@(item.Profissional != null ? Url.Action("Relatorio", new { mes = mesAtual, ano = anoAtual, profissionalId = item.Profissional.Id }) : null)">
+                <div class="pro-balance-top">
+                    @if (item.Profissional != null)
+                    {
+                        <partial name="_FotoProfissional" model="item.Profissional" />
+                    }
+                    else
+                    {
+                        <span class="pro-foto pro-foto-inicial" aria-hidden="true">?</span>
+                    }
+                    <span class="pro-balance-name">
+                        <strong>@(item.Profissional?.Nome ?? "Sem profissional")</strong>
+                        <small>@item.Atendimentos atendimento@(item.Atendimentos != 1 ? "s" : "")</small>
+                    </span>
+                    <span class="pro-balance-total">R$ @item.Total.ToString("N2")</span>
+                </div>
+                <div class="pro-balance-bar" style="--w:@(pct)%" aria-hidden="true"><i style="width:@(pctRecebido)%"></i></div>
+                <div class="pro-balance-split">
+                    <span><i class="dot ok"></i>Recebido R$ @item.Recebido.ToString("N2")</span>
+                    <span><i class="dot pend"></i>A receber R$ @item.AReceber.ToString("N2")</span>
+                </div>
+            </a>
+        }
+    </div>
+}
+
 <div class="section-label">Por Serviço</div>
 @if (!((IEnumerable<dynamic>)ViewBag.PorServico).Any())
 {
@@ -99,7 +145,7 @@ else
     <div class="table-card">
         <table class="table">
             <thead>
-                <tr><th>Cliente</th><th>Serviço</th><th>Data</th><th>Valor</th><th>Status</th></tr>
+                <tr><th>Cliente</th><th>Serviço</th>@if (mostrarColunaPro) { <th>Profissional</th> }<th>Data</th><th>Valor</th><th>Status</th></tr>
             </thead>
             <tbody>
                 @foreach (var ag in Model)
@@ -107,6 +153,7 @@ else
                     <tr>
                         <td>@ag.ClienteNome</td>
                         <td><span class="badge" style="background-color:@(CorHelper.Seguro(ag.Servico?.Cor));color:@(SaaS.Cilios.Services.TemaCor.TextoSobre(ag.Servico?.Cor))">@ag.Servico?.Nome</span></td>
+                        @if (mostrarColunaPro) { <td>@(ag.Profissional?.Nome ?? "—")</td> }
                         <td>@ag.DataHora.ToString("dd/MM/yyyy HH:mm")</td>
                         <td>R$ @ag.Valor.ToString("N2")</td>
                         <td>@(ag.Concluido ? "Concluído" : "Pendente")</td>

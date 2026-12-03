@@ -158,14 +158,18 @@ public class AgendamentoController : Controller
     }
 
     // GET: /Agendamento/Relatorio?mes=7&ano=2026
-    public async Task<IActionResult> Relatorio(int? mes, int? ano)
+    public async Task<IActionResult> Relatorio(int? mes, int? ano, int? profissionalId)
     {
         var hoje = DateTime.Now;
         int mesSelecionado = mes ?? hoje.Month;
         int anoSelecionado = ano ?? hoje.Year;
+        var profissionais = await ProfissionaisAsync();
+        if (profissionais.All(p => p.Id != profissionalId)) profissionalId = null;
 
         var agendamentosDoMes = await _context.Agendamentos
             .Include(a => a.Servico)
+            .Include(a => a.Profissional)
+            .Where(a => profissionalId == null || a.ProfissionalId == profissionalId)
             .Where(a => a.Status != StatusAgendamento.Cancelado
                         && a.DataHora.Month == mesSelecionado && a.DataHora.Year == anoSelecionado)
             .OrderBy(a => a.DataHora)
@@ -184,12 +188,41 @@ public class AgendamentoController : Controller
             .OrderByDescending(g => g.Total)
             .ToList();
 
+        ViewBag.Profissionais = profissionais;
+        ViewBag.ProfissionalId = profissionalId;
+
+        // Por profissional: só na visão "Todas", e só se o estúdio tem profissionais
+        var porProfissional = new List<BalancoProfissional>();
+        if (profissionalId == null && profissionais.Any())
+        {
+            foreach (var p in profissionais)
+            {
+                var dela = agendamentosDoMes.Where(a => a.ProfissionalId == p.Id).ToList();
+                porProfissional.Add(Somar(p, dela));
+            }
+            var semProfissional = agendamentosDoMes.Where(a => a.ProfissionalId == null).ToList();
+            if (semProfissional.Any()) porProfissional.Add(Somar(null, semProfissional));
+            porProfissional = porProfissional.OrderByDescending(x => x.Total).ToList();
+        }
+        ViewBag.PorProfissional = porProfissional;
+
         return View(agendamentosDoMes);
     }
 
-    // GET: /Agendamento/Calendario?mes=1&ano=2026
-    public async Task<IActionResult> Calendario(int? mes, int? ano)
+    private static BalancoProfissional Somar(Profissional? p, List<Agendamento> lista) => new()
     {
+        Profissional = p,
+        Atendimentos = lista.Count,
+        Recebido = lista.Where(a => a.Concluido).Sum(a => a.Valor),
+        AReceber = lista.Where(a => !a.Concluido).Sum(a => a.Valor)
+    };
+
+    // GET: /Agendamento/Calendario?mes=1&ano=2026
+    public async Task<IActionResult> Calendario(int? mes, int? ano, int? profissionalId)
+    {
+        var profissionais = await ProfissionaisAsync();
+        if (profissionais.All(p => p.Id != profissionalId)) profissionalId = null;
+
         var hoje = DateTime.Now;
         int mesSelecionado = mes ?? hoje.Month;
         int anoSelecionado = ano ?? hoje.Year;
@@ -202,6 +235,8 @@ public class AgendamentoController : Controller
 
         var agendamentosDoPeriodo = await _context.Agendamentos
             .Include(a => a.Servico)
+            .Include(a => a.Profissional)
+            .Where(a => profissionalId == null || a.ProfissionalId == profissionalId)
             .Where(a => a.Status != StatusAgendamento.Cancelado
                         && a.DataHora.Date >= inicioGrade && a.DataHora.Date <= fimGrade)
             .OrderBy(a => a.DataHora)
@@ -235,19 +270,25 @@ public class AgendamentoController : Controller
             Mes = mesSelecionado,
             Ano = anoSelecionado,
             Dias = dias,
-            AgendaPorDia = agendaPorDia
+            AgendaPorDia = agendaPorDia,
+            Profissionais = profissionais,
+            ProfissionalId = profissionalId
         };
 
         return View(vm);
     }
 
     // GET: /Agendamento/AgendaDia?data=2026-01-16
-    public async Task<IActionResult> AgendaDia(DateTime? data)
+    public async Task<IActionResult> AgendaDia(DateTime? data, int? profissionalId)
     {
         var diaSelecionado = (data ?? DateTime.Now).Date;
+        var profissionais = await ProfissionaisAsync();
+        if (profissionais.All(p => p.Id != profissionalId)) profissionalId = null;
 
         var agendamentosDoMes = await _context.Agendamentos
             .Include(a => a.Servico)
+            .Include(a => a.Profissional)
+            .Where(a => profissionalId == null || a.ProfissionalId == profissionalId)
             .Where(a => a.DataHora.Month == diaSelecionado.Month && a.DataHora.Year == diaSelecionado.Year)
             .OrderBy(a => a.DataHora)
             .ToListAsync();
@@ -272,7 +313,9 @@ public class AgendamentoController : Controller
             DiaSelecionado = diaSelecionado,
             AgendamentosDoDia = agendamentosDoDia,
             CanceladosDoDia = canceladosDoDia,
-            OutrosDias = outrosDias
+            OutrosDias = outrosDias,
+            Profissionais = profissionais,
+            ProfissionalId = profissionalId
         };
 
         return View(vm);
@@ -346,6 +389,9 @@ public class AgendamentoController : Controller
             .OrderBy(p => p.Ordem).ThenBy(p => p.Nome)
             .ToListAsync();
     }
+
+    private Task<List<Profissional>> ProfissionaisAsync() =>
+        _context.Profissionais.OrderBy(p => p.Ordem).ThenBy(p => p.Nome).ToListAsync();
 
     // Profissional é opcional; se vier, precisa existir.
     private async Task ValidarProfissionalAsync(Agendamento agendamento)
