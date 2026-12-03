@@ -62,6 +62,10 @@ public class HorariosController : Controller
         {
             ModelState.AddModelError("Config.WhatsApp", "Informe o DDD e o número, ex.: (11) 99999-9999 ou o link wa.me.");
         }
+        if (config.SinalWhatsApp && whats == null)
+        {
+            ModelState.AddModelError("Config.WhatsApp", "Para pedir o sinal pelo WhatsApp, preencha o número do WhatsApp.");
+        }
         if (!string.IsNullOrWhiteSpace(config.Instagram) && insta == null)
         {
             ModelState.AddModelError("Config.Instagram", "Cole o link do perfil ou só o usuário, ex.: @seuestudio.");
@@ -89,6 +93,8 @@ public class HorariosController : Controller
         existente.CancelamentoHoras = config.CancelamentoHoras;
         existente.AgendaCompacta = config.AgendaCompacta;
         existente.AgendaCompactaMaxMin = config.AgendaCompactaMaxMin;
+        existente.SinalWhatsApp = config.SinalWhatsApp;
+        existente.SinalAviso = string.IsNullOrWhiteSpace(config.SinalAviso) ? null : config.SinalAviso.Trim();
         existente.WhatsApp = whats;
         existente.Instagram = insta;
 

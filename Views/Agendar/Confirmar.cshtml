@@ -1,9 +1,12 @@
 @inject Microsoft.Extensions.Configuration.IConfiguration Config
+@inject SaaS.Cilios.Data.AppDbContext Db
 @model AgendarConfirmarViewModel
 @{
     ViewData["Title"] = "Confirmar agendamento";
     ViewData["NoIndex"] = true;
     var siteKey = Config["Turnstile:SiteKey"];
+    var regras = Db.ConfiguracoesAgenda.FirstOrDefault();
+    var pedeSinal = regras is { SinalWhatsApp: true } && WhatsAppHelper.Link(regras.WhatsApp, "") != null;
 }
 
 <a class="voltar-link" asp-action="Horarios" asp-route-servicoId="@Model.Servico.Id" asp-route-profissionalId="@Model.Profissional?.Id" asp-route-data="@Model.Inicio.ToString("yyyy-MM-dd")">&lsaquo; Trocar horário</a>
@@ -56,8 +59,19 @@
         <div class="cf-turnstile" data-sitekey="@siteKey" style="margin-bottom:16px;"></div>
     }
 
+    @if (pedeSinal)
+    {
+        <div class="sinal-aviso" role="note">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6Z"/><path d="M9 12l2 2 4-4"/></svg>
+            <div>
+                <strong>Garantia da vaga</strong>
+                <span>@regras!.SinalAvisoTexto</span>
+            </div>
+        </div>
+    }
+
     <div class="form-actions">
-        <button type="submit" class="btn-pill">Confirmar agendamento</button>
+        <button type="submit" class="btn-pill">@(pedeSinal ? "Confirmar e ir para o WhatsApp" : "Confirmar agendamento")</button>
     </div>
 </form>
 

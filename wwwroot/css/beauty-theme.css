@@ -1312,3 +1312,21 @@ a.pro-balance-card[href]:hover { box-shadow: 0 0 0 1px var(--dusty); color: var(
 /* Horários → Regras: agenda compacta */
 .compacta-box { background: var(--blush-soft); border-radius: var(--r-lg); padding: 16px 16px 14px; margin-bottom: 8px; }
 #compactaTempo { transition: opacity 0.15s ease; }
+
+/* Sinal pelo WhatsApp */
+.input-area { border-radius: var(--r-lg) !important; height: auto !important; min-height: 84px; padding: 12px 18px; resize: vertical; line-height: 1.45; font-family: var(--font-body); }
+.sinal-aviso {
+    display: flex; gap: 12px; align-items: flex-start; margin: 4px 0 18px; padding: 14px 16px;
+    background: var(--blush-soft); border: 1px solid var(--dusty); border-radius: var(--r-lg);
+}
+.sinal-aviso svg { width: 22px; height: 22px; flex-shrink: 0; color: var(--deep); margin-top: 1px; }
+.sinal-aviso strong { display: block; font-size: 0.9rem; color: var(--deep); }
+.sinal-aviso span { display: block; font-size: 0.84rem; color: var(--ink-soft); line-height: 1.45; margin-top: 2px; }
+.sinal-card {
+    display: flex; flex-direction: column; gap: 8px; text-align: center; margin-top: 16px; padding: 18px 16px;
+    background: var(--blush-soft); border: 1px dashed var(--dusty); border-radius: var(--r-lg);
+}
+.sinal-card strong { font-family: var(--font-display); font-size: 1.05rem; color: var(--deep); }
+.sinal-card span { font-size: 0.86rem; color: var(--ink-soft); line-height: 1.45; margin-bottom: 4px; }
+.sinal-card small { font-size: 0.78rem; color: var(--ink-soft); }
+.sinal-card small a { color: var(--brand-strong); }
