@@ -9,18 +9,26 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m3 0-1 14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2L4 6h16z" stroke-linecap="round" stroke-linejoin="round"/></svg>
     </div>
     <h1>Excluir profissional?</h1>
-    <p class="confirm-detail">@Model.Nome</p>
-    <p style="margin-top:-12px; margin-bottom:24px;">
+    <div class="confirm-summary">
+        <partial name="_FotoProfissional" model="Model" />
+        <div>
+            <strong>@Model.Nome</strong>
+            <span>@(Model.Especialidade ?? "Profissional")</span>
+        </div>
+    </div>
+    <p class="confirm-tip">
         Os agendamentos dela continuam no histórico, sem profissional definida.
         @if (futuros > 0)
         {
-            <span><br /><strong>Ela tem @futuros agendamento(s) futuro(s).</strong> Se só quer tirá-la do site, desative em vez de excluir.</span>
+            <span><br /><strong>Ela tem @futuros agendamento@(futuros != 1 ? "s" : "") futuro@(futuros != 1 ? "s" : "").</strong> Se só quer tirá-la do site, desative em vez de excluir.</span>
         }
     </p>
 
-    <form asp-action="Delete" method="post">
-        <input type="hidden" asp-for="Id" />
-        <button type="submit" class="btn-pill-danger">Sim, excluir</button>
-    </form>
-    <a asp-action="Edit" asp-route-id="@Model.Id" class="btn-pill-ghost">Cancelar</a>
+    <div class="confirm-actions">
+        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn-pill-ghost">Voltar</a>
+        <form asp-action="Delete" method="post">
+            <input type="hidden" asp-for="Id" />
+            <button type="submit" class="btn-pill-danger">Sim, excluir</button>
+        </form>
+    </div>
 </div>
