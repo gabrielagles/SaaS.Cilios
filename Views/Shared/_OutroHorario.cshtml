@@ -1,0 +1,24 @@
+@* "Não encontrou o horário?" — leva a cliente ao WhatsApp do estúdio com a mensagem já escrita.
+   Usado nas telas de dia e de horário da página pública. Modelo: (serviço, profissional, dia escolhido). *@
+@inject SaaS.Cilios.Data.AppDbContext Db
+@model (Servico Servico, Profissional? Profissional, DateTime? Dia)
+@{
+    var whats = Db.ConfiguracoesAgenda.Select(c => c.WhatsApp).FirstOrDefault();
+    var comQuem = Model.Profissional != null ? $" com {Model.Profissional.Nome}" : "";
+    var quando = Model.Dia is DateTime d ? $" no dia {d:dd/MM}" : "";
+    var mensagem = $"Olá! Gostaria de agendar {Model.Servico.Nome}{comQuem}{quando}, mas não encontrei um horário que dê certo para mim. Vocês conseguem verificar outra possibilidade?";
+    var link = WhatsAppHelper.Link(whats, mensagem);
+}
+<div class="outro-horario">
+    <div class="outro-horario-texto">
+        <strong>Não encontrou o horário que queria?</strong>
+        <span>Fale com a gente para verificarmos a possibilidade de outro horário.</span>
+    </div>
+    @if (link != null)
+    {
+        <a class="outro-horario-btn" href="@link" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 20.5 4.8 16A8.5 8.5 0 1 1 8 19.2Z"/><path d="M9 8.6c0 3.3 3 6.3 6.4 6.4l1.1-1.4-1.9-1-1 .8a5 5 0 0 1-2.4-2.4l.8-1-1-1.9Z"/></svg>
+            Chamar no WhatsApp
+        </a>
+    }
+</div>
