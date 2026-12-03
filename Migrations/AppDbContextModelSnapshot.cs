@@ -317,6 +317,10 @@ namespace SaaS.Cilios.Migrations
                         .IsRequired()
                         .HasColumnType("longtext");
 
+                    b.Property<string>("Descricao")
+                        .HasMaxLength(250)
+                        .HasColumnType("varchar(250)");
+
                     b.Property<int>("DuracaoMinutos")
                         .HasColumnType("int");
 

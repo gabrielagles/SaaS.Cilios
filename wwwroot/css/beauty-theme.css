@@ -1354,3 +1354,40 @@ a.pro-balance-card[href]:hover { box-shadow: 0 0 0 1px var(--dusty); color: var(
 .sinal-card span { font-size: 0.86rem; color: var(--ink-soft); line-height: 1.45; margin-bottom: 4px; }
 .sinal-card small { font-size: 0.78rem; color: var(--ink-soft); }
 .sinal-card small a { color: var(--brand-strong); }
+
+/* Serviço com descrição (página de agendamento): fechada por padrão, abre em "Ver descrição" */
+.svc-card-wrap { position: relative; margin-bottom: 12px; }
+.svc-card-wrap .svc-card { margin-bottom: 0; }
+.svc-card-wrap.has-desc .svc-card { flex-wrap: wrap; row-gap: 10px; padding-bottom: 44px; }
+.svc-desc {
+    display: none; flex: 1 0 100%; padding-left: 28px; white-space: pre-line; overflow-wrap: anywhere;
+    font-size: 0.86rem; line-height: 1.55; color: var(--ink-soft);
+}
+.svc-card-wrap.open .svc-desc { display: block; animation: descAbre 0.18s ease; }
+@keyframes descAbre { from { opacity: 0; transform: translateY(-3px); } to { opacity: 1; transform: none; } }
+.svc-more {
+    position: absolute; left: 46px; bottom: 12px; display: inline-flex; align-items: center; gap: 4px;
+    border: none; background: none; padding: 4px 0; font: 600 0.8rem var(--font-body); color: var(--brand-strong); cursor: pointer;
+}
+.svc-more svg { width: 15px; height: 15px; transition: transform 0.18s ease; }
+.svc-card-wrap.open .svc-more svg { transform: rotate(180deg); }
+@media (prefers-reduced-motion: reduce) { .svc-card-wrap.open .svc-desc { animation: none; } .svc-more svg { transition: none; } }
+/* Cadastro: contador da descrição */
+.desc-note { display: flex; justify-content: space-between; gap: 10px; }
+.desc-note span:last-child { white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+/* "Ver descrição" no resumo do serviço (dia, horário, confirmação) */
+.svc-summary-desc { margin-top: 4px; }
+.svc-summary-desc summary {
+    display: inline-flex; align-items: center; gap: 4px; cursor: pointer; list-style: none;
+    font: 600 0.8rem var(--font-body); color: var(--brand-strong); padding: 2px 0;
+}
+.svc-summary-desc summary::-webkit-details-marker { display: none; }
+.svc-summary-desc summary svg { width: 15px; height: 15px; transition: transform 0.18s ease; }
+.svc-summary-desc[open] summary svg { transform: rotate(180deg); }
+.svc-summary-desc .ocultar, .svc-summary-desc[open] .ver { display: none; }
+.svc-summary-desc[open] .ocultar { display: inline; }
+.svc-summary-desc p {
+    margin: 6px 0 2px; font-size: 0.86rem; line-height: 1.55; color: var(--ink-soft);
+    white-space: pre-line; overflow-wrap: anywhere;
+}

@@ -34,13 +34,6 @@ else
     <h2 class="public-step landing-step"><span class="step-num">1</span> Escolha o procedimento</h2>
     foreach (var s in Model.Servicos)
     {
-        <a class="svc-card" asp-action="Data" asp-route-servicoId="@s.Id">
-            <span class="svc-dot" style="background-color:@(CorHelper.Seguro(s.Cor))"></span>
-            <span class="svc-info">
-                <strong>@s.Nome</strong>
-                <span>@s.DuracaoTexto</span>
-            </span>
-            <span class="svc-price">R$ @s.Preco.ToString("N2")</span>
-        </a>
+        <partial name="_ServicoCard" model="@((s, (int?)null))" />
     }
 }
