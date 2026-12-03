@@ -19,6 +19,10 @@ UNITS="${VELOORA_UNITS:-/etc/systemd/system}"
 NGINX="${VELOORA_NGINX:-/etc/nginx}"
 PROD_CFG="${VELOORA_PROD_CFG:-/var/www/cilios/appsettings.Production.json}"
 MYSQL_ROOT="${VELOORA_MYSQL_ROOT:-mysql -u root -p}"
+SSL_DIR="${VELOORA_SSL:-/etc/ssl/veloora}"   # certificado de origem do Cloudflare (*.veloora.com.br)
+# IPv6 nos sites do nginx. VELOORA_SEM_IPV6=1 só para testar em máquina sem IPv6.
+V6_443="    listen [::]:443 ssl;"; V6_80="    listen [::]:80;"
+[ -n "${VELOORA_SEM_IPV6:-}" ] && V6_443="" && V6_80=""
 
 erro() { echo "ERRO: $*" >&2; exit 1; }
 passo() { echo; echo ">>> $*"; }
@@ -43,7 +47,7 @@ echo "  pasta:   $OUT"
 echo "  serviço: $SVC"
 echo "  banco:   $DB"
 echo
-read -rp  "Subdomínio completo (ex.: prima.agles.com.br): " SUB
+read -rp  "Subdomínio completo (ex.: prima.veloora.com.br): " SUB
 [[ "$SUB" =~ ^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$ ]] || erro "subdomínio inválido: $SUB"
 read -rp  "Nome do estúdio (aparece no login, ex.: Studio Ana Lima): " NOMEEXIB
 [ -n "$NOMEEXIB" ] || erro "informe o nome do estúdio."
@@ -177,31 +181,58 @@ echo "ok: app respondendo (as tabelas do banco foram criadas)"
 
 # 5. nginx + SSL ------------------------------------------------------------------------
 passo "5/5 nginx e certificado SSL para $SUB"
-cat > "$NGINX/sites-available/$SVC" <<SITE
+PROXY="        proxy_pass http://127.0.0.1:$PORTA;
+        proxy_http_version 1.1;
+        proxy_set_header Host \$host;
+        proxy_set_header X-Real-IP \$remote_addr;
+        proxy_set_header X-Forwarded-For \$proxy_add_x_forwarded_for;
+        proxy_set_header Upgrade \$http_upgrade;
+        proxy_set_header Connection keep-alive;"
+SSL_OK=s
+if [[ "$SUB" == *.veloora.com.br ]] && [ -f "$SSL_DIR/origin.pem" ] && [ -f "$SSL_DIR/origin.key" ]; then
+  # Atrás do Cloudflare: usa o certificado de origem *.veloora.com.br (sem certbot).
+  # O http -> https de *.veloora.com.br já está no site "veloora" (migrar-veloora.sh).
+  cat > "$NGINX/sites-available/$SVC" <<SITE
+server {
+    listen 443 ssl;
+$V6_443
+    server_name $SUB;
+
+    ssl_certificate     $SSL_DIR/origin.pem;
+    ssl_certificate_key $SSL_DIR/origin.key;
+
+    client_max_body_size 5m;
+
+    location / {
+$PROXY
+        proxy_set_header X-Forwarded-Proto https;
+    }
+}
+SITE
+  ln -sf "$NGINX/sites-available/$SVC" "$NGINX/sites-enabled/$SVC"
+  nginx -t
+  systemctl reload nginx
+  echo "ok (certificado do Cloudflare; no Cloudflare, crie o registro A de $SUB com proxy ligado)"
+else
+  cat > "$NGINX/sites-available/$SVC" <<SITE
 server {
     listen 80;
-    listen [::]:80;
+$V6_80
     server_name $SUB;
 
     client_max_body_size 5m;
 
     location / {
-        proxy_pass http://127.0.0.1:$PORTA;
-        proxy_http_version 1.1;
-        proxy_set_header Host \$host;
-        proxy_set_header X-Real-IP \$remote_addr;
-        proxy_set_header X-Forwarded-For \$proxy_add_x_forwarded_for;
+$PROXY
         proxy_set_header X-Forwarded-Proto \$scheme;
-        proxy_set_header Upgrade \$http_upgrade;
-        proxy_set_header Connection keep-alive;
     }
 }
 SITE
-ln -sf "$NGINX/sites-available/$SVC" "$NGINX/sites-enabled/$SVC"
-nginx -t
-systemctl reload nginx
-SSL_OK=s
-certbot --nginx -d "$SUB" --redirect --non-interactive --agree-tos || SSL_OK=n
+  ln -sf "$NGINX/sites-available/$SVC" "$NGINX/sites-enabled/$SVC"
+  nginx -t
+  systemctl reload nginx
+  certbot --nginx -d "$SUB" --redirect --non-interactive --agree-tos || SSL_OK=n
+fi
 
 trap - ERR
 echo
