@@ -1287,3 +1287,24 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--brand); }
 .pro-chip.on { background: var(--blush); border-color: var(--brand); color: var(--deep); font-weight: 600; }
 .pro-chip:hover { color: var(--deep); }
 .tl-pro { display: inline-block; margin-left: 6px; padding: 1px 8px; border-radius: 999px; background: var(--blush); color: var(--deep); font-size: 0.72rem; font-weight: 600; vertical-align: 1px; }
+
+/* Balanço: por profissional */
+.pro-balance { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; margin-bottom: 22px; }
+.pro-balance-card {
+    display: flex; flex-direction: column; gap: 10px; padding: 16px; border-radius: var(--r-lg);
+    background: var(--paper); box-shadow: var(--card-shadow); text-decoration: none; color: var(--ink);
+}
+a.pro-balance-card[href]:hover { box-shadow: 0 0 0 1px var(--dusty); color: var(--ink); }
+.pro-balance-top { display: flex; align-items: center; gap: 12px; }
+.pro-balance-top .pro-foto { width: 42px; height: 42px; font-size: 1rem; }
+.pro-balance-name { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+.pro-balance-name strong { font-size: 0.95rem; color: var(--deep); }
+.pro-balance-name small { font-size: 0.76rem; color: var(--ink-soft); }
+.pro-balance-total { font-family: var(--font-display); font-weight: 700; font-size: 1.05rem; color: var(--ink); white-space: nowrap; }
+/* barra: comprimento = total em relação à maior; parte cheia = recebido */
+.pro-balance-bar { height: 8px; width: var(--w); min-width: 8px; border-radius: 99px; background: var(--blush); overflow: hidden; }
+.pro-balance-bar i { display: block; height: 100%; background: var(--brand); border-radius: 99px; }
+.pro-balance-split { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 0.76rem; color: var(--ink-soft); }
+.pro-balance-split .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; vertical-align: 0; }
+.pro-balance-split .dot.ok { background: var(--brand); }
+.pro-balance-split .dot.pend { background: var(--blush); box-shadow: inset 0 0 0 1px var(--dusty); }
