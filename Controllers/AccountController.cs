@@ -74,6 +74,9 @@ public class AccountController : Controller
         return View();
     }
 
+    // Só por POST com antiforgery: um link ou imagem em outro site não consegue deslogar a dona.
+    [HttpPost]
+    [ValidateAntiForgeryToken]
     public async Task<IActionResult> Logout()
     {
         await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);

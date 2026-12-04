@@ -330,6 +330,22 @@ public class AgendarController : Controller
         return RedirectToAction(nameof(Cancelar), new { codigo });
     }
 
+    // Política de privacidade do estúdio (pública): /privacidade
+    [HttpGet("~/privacidade")]
+    public async Task<IActionResult> Privacidade()
+    {
+        var conta = await _context.ConfiguracoesConta.AsNoTracking().FirstOrDefaultAsync();
+        var regras = await _context.ConfiguracoesAgenda.AsNoTracking().FirstOrDefaultAsync();
+        return View(new PrivacidadeViewModel
+        {
+            Estudio = Marca.Nome(conta?.NomePainel, _config),
+            WhatsApp = regras?.WhatsApp,
+            LinkWhatsApp = WhatsAppHelper.Link(regras?.WhatsApp, "Olá! Tenho uma dúvida sobre os meus dados (privacidade)."),
+            ContatoOperadora = _config["App:ContatoPrivacidade"] ?? "contato@veloora.com.br",
+            UsaTurnstile = !string.IsNullOrWhiteSpace(_config["Turnstile:SiteKey"])
+        });
+    }
+
     // ---------- apoio ----------
 
     // Avisa a Rafaela por e-mail (se o envio e o e-mail da conta estiverem configurados).

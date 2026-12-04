@@ -1,0 +1,84 @@
+@model PrivacidadeViewModel
+@{
+    ViewData["Title"] = "Política de privacidade";
+    const string Atualizacao = "4 de dezembro de 2026";
+}
+
+<article class="privacidade">
+    <h2 class="public-step">Política de privacidade</h2>
+    <p class="priv-data">Última atualização: @Atualizacao</p>
+
+    <p>
+        Esta página explica como <strong>@Model.Estudio</strong> usa os dados que você informa ao agendar um horário
+        por esta página, de acordo com a Lei Geral de Proteção de Dados (LGPD, Lei 13.709/2018).
+    </p>
+
+    <h3>Quem cuida dos seus dados</h3>
+    <ul>
+        <li><strong>@Model.Estudio</strong> é o responsável (controlador) pelos seus dados: é com quem você agenda e quem decide como eles são usados.</li>
+        <li><strong>Veloora</strong> é o responsável pelo sistema de agendamento (operador). Guarda os dados em nome do estúdio, só para o sistema funcionar.</li>
+    </ul>
+
+    <h3>Quais dados coletamos</h3>
+    <ul>
+        <li><strong>Nome e WhatsApp</strong>, que você digita ao confirmar.</li>
+        <li><strong>O agendamento</strong>: procedimento, profissional, dia e horário, e se você cancelou.</li>
+        <li><strong>Data e hora em que você concordou</strong> com o uso dos dados.</li>
+        <li><strong>Dados técnicos de acesso</strong>, como o endereço IP, usados só para segurança (por exemplo, limitar tentativas repetidas e bloquear robôs).</li>
+    </ul>
+    <p>Não pedimos CPF, endereço, e-mail nem dados de pagamento nesta página.</p>
+
+    <h3>Para que usamos</h3>
+    <ul>
+        <li>Registrar e organizar o seu horário na agenda.</li>
+        <li>Falar com você sobre esse horário: confirmação, lembrete, mudança ou cancelamento.</li>
+        <li>Manter o histórico de atendimentos do estúdio.</li>
+        <li>Proteger a página contra abusos.</li>
+    </ul>
+    <p>A base legal é o seu <strong>consentimento</strong>, dado ao confirmar o agendamento, e a <strong>realização do atendimento</strong> que você pediu. Não usamos seus dados para propaganda e não vendemos seus dados.</p>
+
+    <h3>Com quem os dados são compartilhados</h3>
+    <ul>
+        <li>Com o próprio estúdio e suas profissionais, para o atendimento.</li>
+        <li>Com fornecedores necessários para o sistema funcionar: o servidor onde ele fica hospedado, a rede que protege e acelera a página (Cloudflare) e o serviço que envia os avisos de agendamento por e-mail ao estúdio.</li>
+        <li>Com autoridades, apenas se a lei exigir.</li>
+    </ul>
+
+    <h3>Cookies</h3>
+    <p>Esta página usa apenas cookies essenciais, sem rastreamento nem publicidade:</p>
+    <ul>
+        <li><strong>Proteção do formulário</strong>: evita que outro site envie agendamentos em seu nome. É apagado quando você fecha o navegador.</li>
+        @if (Model.UsaTurnstile)
+        {
+            <li><strong>Verificação anti-robô</strong> (Cloudflare Turnstile): confirma que quem agenda é uma pessoa.</li>
+        }
+    </ul>
+
+    <h3>Por quanto tempo guardamos</h3>
+    <p>
+        Enquanto forem necessários para o atendimento e para o histórico do estúdio, ou pelo tempo exigido por lei.
+        Você pode pedir a exclusão a qualquer momento (veja abaixo).
+    </p>
+
+    <h3>Seus direitos</h3>
+    <p>
+        Você pode pedir para saber quais dados temos, corrigir, apagar ou deixar de autorizar o uso deles.
+        Fale com o estúdio
+        @if (Model.LinkWhatsApp != null)
+        {
+            <span>pelo <a href="@Model.LinkWhatsApp" target="_blank" rel="noopener">WhatsApp @Model.WhatsApp</a></span>
+        }
+        ou com a Veloora pelo e-mail <a href="mailto:@Model.ContatoOperadora">@Model.ContatoOperadora</a>.
+    </p>
+
+    <h3>Segurança</h3>
+    <p>
+        A conexão é criptografada (HTTPS), o acesso ao painel do estúdio é protegido por senha e cada estúdio tem
+        seus dados guardados separadamente.
+    </p>
+
+    <h3>Mudanças nesta política</h3>
+    <p>Se esta política mudar, a data no topo desta página será atualizada.</p>
+
+    <p class="priv-voltar"><a asp-controller="Agendar" asp-action="Index">&lsaquo; Voltar para o agendamento</a></p>
+</article>
