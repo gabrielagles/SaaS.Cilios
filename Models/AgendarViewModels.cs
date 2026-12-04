@@ -64,3 +64,12 @@ public class ConfirmarForm
     public bool Aceite { get; set; }
     public string? Website { get; set; }   // campo-isca: pessoas não veem, robôs preenchem
 }
+
+public class PrivacidadeViewModel
+{
+    public string Estudio { get; set; } = "";
+    public string? WhatsApp { get; set; }
+    public string? LinkWhatsApp { get; set; }
+    public string ContatoOperadora { get; set; } = "";
+    public bool UsaTurnstile { get; set; }
+}

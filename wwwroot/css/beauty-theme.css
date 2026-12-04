@@ -1391,3 +1391,20 @@ a.pro-balance-card[href]:hover { box-shadow: 0 0 0 1px var(--dusty); color: var(
     margin: 6px 0 2px; font-size: 0.86rem; line-height: 1.55; color: var(--ink-soft);
     white-space: pre-line; overflow-wrap: anywhere;
 }
+
+/* Política de privacidade */
+.privacidade { background: var(--paper); border-radius: var(--r-lg); box-shadow: var(--card-shadow); padding: 6px 20px 20px; }
+.privacidade .public-step { margin-top: 18px; margin-bottom: 4px; }
+.privacidade .priv-data { font-size: 0.76rem; color: var(--ink-soft); margin: 0 0 14px; }
+.privacidade h3 { font-family: var(--font-display); font-size: 0.98rem; color: var(--deep); margin: 20px 0 6px; }
+.privacidade p, .privacidade li { font-size: 0.86rem; line-height: 1.6; color: var(--ink); }
+.privacidade ul { padding-left: 18px; margin: 0 0 6px; }
+.privacidade li { margin-bottom: 4px; }
+.privacidade a { color: var(--brand-strong); }
+.priv-voltar { margin-top: 18px; }
+.public-footer .priv-link { color: var(--ink-soft); text-decoration: underline; white-space: nowrap; }
+.consent-text a { color: var(--brand-strong); }
+
+/* "Sair" é um formulário (POST), com cara de link do menu */
+.nav-logout { margin: 0; display: flex; }
+.nav-logout .nav-link { background: none; border: none; text-align: left; width: 100%; font: inherit; cursor: pointer; }

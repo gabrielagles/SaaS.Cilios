@@ -96,6 +96,22 @@ app.UseRequestLocalization(new RequestLocalizationOptions
 
 app.UseHttpsRedirection();
 
+// Cabeçalhos de segurança em todas as respostas:
+//  - nenhuma página pode ser exibida dentro de outro site (evita "clique disfarçado" no painel);
+//  - o navegador não "adivinha" o tipo dos arquivos (fotos enviadas continuam sendo só imagens);
+//  - links externos não recebem o endereço completo da página (ex.: o link secreto de cancelamento);
+//  - a página não pede câmera, microfone nem localização.
+app.Use(async (contexto, proximo) =>
+{
+    var h = contexto.Response.Headers;
+    h["X-Frame-Options"] = "DENY";
+    h["Content-Security-Policy"] = "frame-ancestors 'none'";
+    h["X-Content-Type-Options"] = "nosniff";
+    h["Referrer-Policy"] = "strict-origin-when-cross-origin";
+    h["Permissions-Policy"] = "camera=(), microphone=(), geolocation=(), payment=()";
+    await proximo();
+});
+
 // Manifest do PWA gerado a partir da configuração (cada cliente tem o próprio nome).
 app.MapGet("/manifest.json", (IConfiguration cfg, AppDbContext db) =>
 {
