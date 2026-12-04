@@ -49,7 +49,9 @@
                     @if (User.Identity != null && User.Identity.IsAuthenticated)
                     {
                         <a class="nav-link" asp-controller="Conta" asp-action="Index">Conta</a>
-                        <a class="nav-link" asp-controller="Account" asp-action="Logout">Sair</a>
+                        <form asp-controller="Account" asp-action="Logout" method="post" class="nav-logout">
+                            <button type="submit" class="nav-link">Sair</button>
+                        </form>
                     }
                 </div>
             </div>
