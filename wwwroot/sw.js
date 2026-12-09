@@ -9,7 +9,7 @@ const APP_SHELL = [
     "/icons/icon-192.png",
     "/icons/icon-512.png",
     "/icons/favicon-32.png",
-    "/icons/favicon-64.png",
+    "/icons/favicon.svg",
     "/img/veloora-simbolo.png",
     "/img/veloora-simbolo-branco.png",
     "/js/offline-sync.js",
