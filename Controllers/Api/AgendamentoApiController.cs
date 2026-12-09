@@ -53,6 +53,12 @@ public class AgendamentoApiController : ControllerBase
 
         // Profissional que não existe mais (apagada enquanto o celular estava offline) vira "sem profissional".
         int? profissionalId = input.ProfissionalId is int pid && await _context.Profissionais.AnyAsync(p => p.Id == pid) ? pid : null;
+        if (profissionalId == null)
+        {
+            // Sem profissional informada e o estúdio só tem uma ativa: é dela.
+            var ativas = await _context.Profissionais.Where(p => p.Ativo).Select(p => p.Id).Take(2).ToListAsync();
+            if (ativas.Count == 1) profissionalId = ativas[0];
+        }
 
         var agendamento = new Agendamento
         {
