@@ -22,7 +22,9 @@
         <meta name="robots" content="noindex, nofollow" />
     }
     <meta name="theme-color" content="#8E3B5B" />
-    <link rel="icon" href="~/icons/icon-192.png" />
+    <link rel="apple-touch-icon" href="~/icons/apple-touch-icon.png" />
+    <link rel="icon" href="~/icons/favicon-32.png" sizes="32x32" />
+    <link rel="icon" href="~/icons/icon-192.png" sizes="192x192" />
     <link rel="preload" href="~/fonts/bricolage-grotesque-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="~/fonts/figtree-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
     <partial name="_Tema" model="@(conta?.CorPrincipal ?? string.Empty)" />
@@ -41,7 +43,7 @@
                 }
                 else
                 {
-                    <img src="~/img/coroa.png" alt="" class="landing-crown" />
+                    <img src="~/img/veloora-simbolo.png" alt="" class="landing-crown" />
                 }
                 <h1 class="landing-title">@painel</h1>
                 @if (!string.IsNullOrWhiteSpace(subtitulo))

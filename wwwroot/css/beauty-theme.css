@@ -34,7 +34,7 @@ h1, h2, h3, h4, .fs-4 {
     align-items: center;
     gap: 8px;
 }
-.navbar-crown { width: 22px; height: auto; object-fit: contain; display: inline-block; vertical-align: middle; }
+.navbar-crown { width: auto; height: 30px; object-fit: contain; display: inline-block; vertical-align: middle; }
 
 /* ---------- Home ---------- */
 
@@ -137,7 +137,7 @@ h1, h2, h3, h4, .fs-4 {
 /* ---------- Login ---------- */
 
 .auth-crown { text-align: center; margin-bottom: 4px; }
-.auth-crown img { width: 54px; height: auto; object-fit: contain; }
+.auth-crown img { width: 84px; height: auto; object-fit: contain; }
 
 .brand-name {
     text-align: center;
@@ -1175,7 +1175,7 @@ a.public-brand { text-decoration: none; }
 a.public-brand .public-title { font-family: var(--font-display); font-weight: 700; }
 
 .landing-hero { text-align: center; padding: 6px 0 4px; margin-bottom: 8px; }
-.landing-crown { width: 50px; height: auto; display: block; margin: 0 auto 8px; }
+.landing-crown { width: 76px; height: auto; display: block; margin: 0 auto 8px; }
 .landing-logo {
     width: 92px; height: 92px; border-radius: 50%; object-fit: cover; display: block; margin: 0 auto 14px;
     box-shadow: 0 0 0 4px var(--paper), 0 0 0 5px var(--dusty);
