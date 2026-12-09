@@ -1,5 +1,5 @@
 // Service Worker
-const CACHE_VERSION = "cilios-v15"; // <- suba esse número toda vez que quiser forçar atualização
+const CACHE_VERSION = "cilios-v16"; // <- suba esse número toda vez que quiser forçar atualização
 const APP_SHELL = [
     "/css/tema.css",
     "/css/beauty-theme.css",
@@ -8,6 +8,9 @@ const APP_SHELL = [
     "/offline.html",
     "/icons/icon-192.png",
     "/icons/icon-512.png",
+    "/icons/favicon-32.png",
+    "/img/veloora-simbolo.png",
+    "/img/veloora-simbolo-branco.png",
     "/js/offline-sync.js",
     "/lib/bootstrap/css/bootstrap.min.css",
     "/lib/bootstrap/js/bootstrap.bundle.min.js",
