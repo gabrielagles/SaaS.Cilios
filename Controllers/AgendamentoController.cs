@@ -35,7 +35,10 @@ public class AgendamentoController : Controller
     public async Task<IActionResult> Create()
     {
         await CarregarServicosAsync();
-        return View(new Agendamento());
+        // Estúdio com uma única profissional ativa: já vem com ela escolhida
+        // (senão o agendamento fica "sem profissional" e bloqueia a agenda de todas).
+        var ativas = await _context.Profissionais.Where(p => p.Ativo).Select(p => p.Id).Take(2).ToListAsync();
+        return View(new Agendamento { ProfissionalId = ativas.Count == 1 ? ativas[0] : null });
     }
 
     // POST: /Agendamento/Create
