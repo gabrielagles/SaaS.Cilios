@@ -1,5 +1,5 @@
 // Service Worker
-const CACHE_VERSION = "cilios-v17"; // <- suba esse número toda vez que quiser forçar atualização
+const CACHE_VERSION = "cilios-v18"; // <- suba esse número toda vez que quiser forçar atualização
 const APP_SHELL = [
     "/css/tema.css",
     "/css/beauty-theme.css",

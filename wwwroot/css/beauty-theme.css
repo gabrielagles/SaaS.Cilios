@@ -1408,3 +1408,7 @@ a.pro-balance-card[href]:hover { box-shadow: 0 0 0 1px var(--dusty); color: var(
 /* "Sair" é um formulário (POST), com cara de link do menu */
 .nav-logout { margin: 0; display: flex; }
 .nav-logout .nav-link { background: none; border: none; text-align: left; width: 100%; font: inherit; cursor: pointer; }
+
+/* topo do agendamento sem foto do estúdio: símbolo do Veloora no lugar da inicial */
+.public-avatar.public-avatar-logo { background: var(--blush-soft); border: 1px solid var(--line); }
+.public-avatar.public-avatar-logo img { width: 78%; height: auto; object-fit: contain; }
