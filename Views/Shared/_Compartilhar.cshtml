@@ -1,0 +1,21 @@
+@model string
+@* Prévia do link no WhatsApp, Instagram etc.: título da página e o logo do Veloora. *@
+@{
+    var host = Context.Request.Host.Value;
+    var esquema = host.StartsWith("localhost") ? Context.Request.Scheme : "https";
+    var baseUrl = $"{esquema}://{host}";
+    var titulo = $"{ViewData["Title"]} - {Model}";
+    var cliente = Context.Request.Path.StartsWithSegments("/agendar") || Context.Request.Path.StartsWithSegments("/privacidade");
+    var descricao = cliente ? "Agende seu horário online em poucos passos." : "Agenda e controle financeiro do estúdio.";
+}
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="@Model" />
+<meta property="og:title" content="@titulo" />
+<meta property="og:description" content="@descricao" />
+<meta property="og:url" content="@(baseUrl + Context.Request.Path)" />
+<meta property="og:image" content="@(baseUrl)/img/compartilhar.jpg" />
+<meta property="og:image:type" content="image/jpeg" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:locale" content="pt_BR" />
+<meta name="twitter:card" content="summary_large_image" />
